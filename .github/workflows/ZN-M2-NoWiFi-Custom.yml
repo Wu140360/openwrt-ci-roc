@@ -1,6 +1,15 @@
 name: ZN-M2-NoWiFi-Custom
 
 on:
+  # workflow 位于专用分支，用一次 push 触发本次编译；之后也可在 Actions 页面手动运行
+  push:
+    branches:
+      - zn-m2-nowifi-512m-usb
+    paths:
+      - 'configs/ZN-M2.NoWiFi.config'
+      - 'configs/General.config'
+      - 'scripts/Roc-script.sh'
+      - '.github/workflows/ZN-M2-NoWiFi-Custom.yml'
   workflow_dispatch:
     inputs:
       lucky_version:
