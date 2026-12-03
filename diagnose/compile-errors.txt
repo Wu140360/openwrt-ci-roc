@@ -7,5 +7,5 @@ log_bytes=215
 === BUILD PACKAGE LINES (rust / ruby / lucky / openclash / gecoosac / aurora) ===
 === LOG TAIL 120 ===
 ﻿<?xml version="1.0" encoding="utf-8"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.
-RequestId:dae2b18f-701e-0045-7ac8-821670000000
-Time:2026-12-03T01:48:45.0164547Z</Message></Error>
+RequestId:7f33417b-801e-00d3-1cc8-827444000000
+Time:2026-12-03T01:48:46.4290396Z</Message></Error>
