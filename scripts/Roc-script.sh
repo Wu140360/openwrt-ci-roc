@@ -145,7 +145,7 @@ sed -i "s#_('Firmware Version'), (L\.isObject(boardinfo\.release) ? boardinfo\.r
                 ? boardinfo.release.description + ' / '\n \
                 : '') + (luciversion || '') + ' / ',\n \
             E('a', {\n \
-                href: 'https://github.com/laipeng668/openwrt-ci-roc/releases',\n \
+                href: 'https://github.com/Wu140360/openwrt-ci-roc/releases',\n \
                 target: '_blank',\n \
                 rel: 'noopener noreferrer'\n \
                 }, [ 'Built by Roc $(date "+%Y-%m-%d %H:%M:%S")' ])\n \
@@ -174,6 +174,41 @@ if grep -q '^&wifi {' "$m2_dts"; then
 else
   echo "::warning::&wifi node not found in $m2_dts; WiFi packages are still excluded by config"
 fi
+
+# 从 target 级 DEFAULT_PACKAGES 裁掉 WiFi 与 NSS-WiFi 模块，避免 make defconfig 再把它们设成 =m
+qualcommax_makefile="target/linux/qualcommax/Makefile"
+python3 - "$qualcommax_makefile" <<'PY'
+import re, sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+rm = ["wpad-openssl", "kmod-ath11k", "kmod-ath11k-ahb", "kmod-ath11k-pci", "kmod-qca-nss-drv-wifi-meshmgr"]
+for k in rm:
+    s = re.sub(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', '', s)
+open(p, 'w', encoding='utf-8').write(s)
+for k in rm:
+    if re.search(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', s):
+        raise SystemExit("Error: default package still present: " + k)
+print("DEFAULT_PACKAGES: WiFi / NSS-WiFi entries stripped")
+PY
+
+# 清空 zn_m2 机型包列表里的 ipq-wifi-zn_m2（设备配置里也用 -ipq-wifi-zn_m2 兜底）
+sed -i '/^define Device\/zn_m2/,/^endef/ s/DEVICE_PACKAGES := ipq-wifi-zn_m2/DEVICE_PACKAGES :=/' target/linux/qualcommax/image/ipq60xx.mk
+if grep -A8 '^define Device/zn_m2' target/linux/qualcommax/image/ipq60xx.mk | grep -q 'ipq-wifi-zn_m2'; then
+  echo "Error: zn_m2 DEVICE_PACKAGES still contains ipq-wifi-zn_m2" >&2
+  exit 1
+fi
+echo "zn_m2 DEVICE_PACKAGES -> empty (no WiFi)"
+
+# 默认 WebUI 主题 = Aurora（开机 uci-defaults 覆盖，避免被 default-settings 设为其它主题）
+mkdir -p files/etc/uci-defaults
+cat > files/etc/uci-defaults/99-znm2-aurora <<'EOF'
+#!/bin/sh
+uci -q set luci.main.mediaurlbase=/luci-static/aurora
+uci -q commit luci
+exit 0
+EOF
+chmod +x files/etc/uci-defaults/99-znm2-aurora
+echo "default LuCI theme -> Aurora"
 
 # 调节IPQ60XX的1.5GHz频率电压(从0.9375V提高到0.95V，过低可能导致不稳定，过高可能增加功耗和发热，具体数值需要根据实际情况调整)
 # sed -i 's/opp-microvolt = <937500>;/opp-microvolt = <950000>;/' target/linux/qualcommax/patches-6.12/0038-v6.16-arm64-dts-qcom-ipq6018-add-1.5GHz-CPU-Frequency.patch
@@ -208,10 +243,9 @@ git_sparse_clone() {
   rm -rf "$repodir"
 }
 
-# Aria2 & nginx & Go & DDNS & frp & UPnP & Wol
-rm -rf feeds/packages/lang/golang
-git_sparse_clone master https://github.com/laipeng668/packages lang/golang
-mv package/golang feeds/packages/lang/golang
+# 本分支未启用任何 Go 源码编译插件（Lucky / 集客 AC 均为预编译二进制，Aria2/nginx/ddns 等不启用），
+# 故不再无条件覆盖 feeds/packages/lang/golang，避免计划外依赖与编译耗时。
+# Aria2 & nginx & DDNS & frp & UPnP & Wol（按配置按需拉取）
 
 if package_enabled luci-app-aria2 aria2; then
   rm -rf feeds/packages/net/aria2
@@ -308,7 +342,7 @@ fi
 if package_enabled luci-app-lucky lucky; then
   clone_repository https://github.com/gdy666/luci-app-lucky main package/luci-app-lucky
 
-  # Lucky「小满」不在本仓库及上游源码里（上游 Makefile 固定为 3.5.0 标准版）。
+  # Lucky「小满」不在本仓库及上游源码里（上游 Makefile 默认为 3.5.0 标准版）。
   # 构建时从 https://release.66666.host/ 动态解析最新版本号并下载 xiaoman 版 tar.gz，
   # 不写死版本，后续新固件自动跟进；如需固定，可在 workflow 输入 lucky_version 指定。
   lucky_makefile="package/luci-app-lucky/lucky/Makefile"
@@ -368,10 +402,17 @@ PY
     exit 1
   }
 
-  # 配套包 luci-app-lucky / luci-i18n-lucky-zh-cn 由同一上游源码随固件一起编译，
-  # 避免与文件服务上预编译 apk/ipk 重复装包；此处仅核对配套包目录可用。
-  curl -fsSL --retry 2 --max-time 60 -o /dev/null "https://release.66666.host/v${lucky_version}/apk/" || \
-    echo "::warning::Lucky companion package directory unreachable; source-built LuCI packages are used"
+  # 配套软件包：release.66666.host/v<版本>/apk/ 提供 luci-app-lucky-*.apk 与
+  # luci-i18n-lucky-zh-cn-*.apk；apk/xiaoman/aarch64_cortex-a53/ 提供小满 lucky-*.apk。
+  # 本固件不混装预编译 apk（会与源码包重复），但动态核验配套包可用，且版本不写死。
+  companion_list="$(curl -fsSL --retry 2 --max-time 60 "https://release.66666.host/v${lucky_version}/apk/" || true)"
+  if printf '%s' "$companion_list" | grep -qE 'luci-app-lucky.*\.apk|luci-i18n-lucky-zh-cn.*\.apk'; then
+    echo "Lucky companion apk packages verified at https://release.66666.host/v${lucky_version}/apk/"
+  else
+    echo "::warning::Lucky companion apk listing unavailable; source-built LuCI packages are used"
+  fi
+  curl -fsSL --retry 2 --max-time 60 -o /dev/null "https://release.66666.host/v${lucky_version}/apk/xiaoman/aarch64_cortex-a53/" || \
+    echo "::warning::Lucky xiaoman apk directory unreachable; tar.gz from ${lucky_version}_xiaoman is used"
 fi
 
 if package_enabled luci-app-wechatpush; then
