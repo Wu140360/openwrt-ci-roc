@@ -151,11 +151,29 @@ sed -i "s#_('Firmware Version'), (L\.isObject(boardinfo\.release) ? boardinfo\.r
                 }, [ 'Built by Roc $(date "+%Y-%m-%d %H:%M:%S")' ])\n \
             ]),#" "$luci_system_js"
 
-# 调整NSS驱动q6_region内存区域预留大小（ipq6018.dtsi默认预留85MB，ipq6018-512m.dtsi默认预留55MB，带WiFi必须至少预留54MB，以下分别是改成预留16MB、32MB、64MB和96MB）
-# sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x01000000>/' target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi
-# sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x02000000>/' target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi
-# sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x04000000>/' target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi
-# sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x06000000>/' target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi
+# 调整NSS驱动q6_region内存区域预留大小（ipq6018.dtsi默认预留85MB，ipq6018-512m.dtsi默认预留55MB；
+# 带WiFi必须至少预留54MB，本固件完全无WiFi，故取仓库给出的最小值16MB=0x01000000。
+# 若日后 NSS 需要更大余量，改成 0x02000000(32MB)/0x04000000(64MB)/0x06000000(96MB) 即可。）
+q6_dtsi="target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi"
+sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x01000000>/' "$q6_dtsi"
+grep -q 'reg = <0x0 0x4ab00000 0x0 0x01000000>' "$q6_dtsi" || {
+  echo "Error: q6_region shrink failed: $q6_dtsi" >&2
+  exit 1
+}
+echo "q6_region -> 16MB (no WiFi)"
+
+# 完全不要 WiFi：把 zn_m2 设备树里已启用的 &wifi 节点关掉（ath11k 相关包已在配置中全部剔除）
+m2_dts="target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6000-m2.dts"
+if grep -q '^&wifi {' "$m2_dts"; then
+  sed -i '/^&wifi {/,/^};/ s/status = "okay"/status = "disabled"/' "$m2_dts"
+  grep -A4 '^&wifi {' "$m2_dts" | grep -q 'status = "disabled"' || {
+    echo "Error: failed to disable &wifi node in $m2_dts" >&2
+    exit 1
+  }
+  echo "wifi DT node -> disabled"
+else
+  echo "::warning::&wifi node not found in $m2_dts; WiFi packages are still excluded by config"
+fi
 
 # 调节IPQ60XX的1.5GHz频率电压(从0.9375V提高到0.95V，过低可能导致不稳定，过高可能增加功耗和发热，具体数值需要根据实际情况调整)
 # sed -i 's/opp-microvolt = <937500>;/opp-microvolt = <950000>;/' target/linux/qualcommax/patches-6.12/0038-v6.16-arm64-dts-qcom-ipq6018-add-1.5GHz-CPU-Frequency.patch
@@ -289,6 +307,71 @@ fi
 
 if package_enabled luci-app-lucky lucky; then
   clone_repository https://github.com/gdy666/luci-app-lucky main package/luci-app-lucky
+
+  # Lucky「小满」不在本仓库及上游源码里（上游 Makefile 固定为 3.5.0 标准版）。
+  # 构建时从 https://release.66666.host/ 动态解析最新版本号并下载 xiaoman 版 tar.gz，
+  # 不写死版本，后续新固件自动跟进；如需固定，可在 workflow 输入 lucky_version 指定。
+  lucky_makefile="package/luci-app-lucky/lucky/Makefile"
+  mkdir -p dl
+
+  resolve_lucky_versions() {
+    local root
+    root="$(curl -fsSL --retry 3 --retry-delay 3 --max-time 60 https://release.66666.host/)" || return 1
+    printf '%s' "$root" | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | tr -d 'v' | sort -Vru | head -5
+  }
+
+  LUCKY_VERSION="${LUCKY_VERSION:-auto}"
+  if [ -z "$LUCKY_VERSION" ] || [ "$LUCKY_VERSION" = "auto" ]; then
+    mapfile -t lucky_candidates < <(resolve_lucky_versions)
+  else
+    lucky_candidates=("$LUCKY_VERSION")
+  fi
+  if [ "${#lucky_candidates[@]}" -eq 0 ]; then
+    echo "Error: cannot resolve Lucky version list from release.66666.host" >&2
+    exit 1
+  fi
+
+  lucky_version=""
+  for v in "${lucky_candidates[@]}"; do
+    lucky_tarball="lucky_${v}_Linux_arm64_xiaoman.tar.gz"
+    lucky_url="https://release.66666.host/v${v}/${v}_xiaoman/${lucky_tarball}"
+    echo "Lucky xiaoman candidate: $lucky_url"
+    if curl -fL --retry 2 --retry-delay 3 --max-time 300 -o "dl/$lucky_tarball" "$lucky_url"; then
+      lucky_version="$v"
+      break
+    fi
+    rm -f "dl/$lucky_tarball"
+  done
+  if [ -z "$lucky_version" ]; then
+    echo "Error: no downloadable Lucky xiaoman release found" >&2
+    exit 1
+  fi
+  echo "Lucky xiaoman version: $lucky_version"
+
+  python3 - "$lucky_version" <<'PY'
+import re
+import sys
+
+version = sys.argv[1]
+path = "package/luci-app-lucky/lucky/Makefile"
+with open(path, "r", encoding="utf-8") as f:
+    text = f.read()
+text = re.sub(r"^PKG_VERSION:=.*$", "PKG_VERSION:=" + version, text, flags=re.M)
+text = re.sub(r"^PKG_SOURCE:=.*$", "PKG_SOURCE:=lucky_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_xiaoman.tar.gz", text, flags=re.M)
+text = re.sub(r"^PKG_SOURCE_URL:=.*$", "PKG_SOURCE_URL:=https://release.66666.host/v$(PKG_VERSION)/$(PKG_VERSION)_xiaoman", text, flags=re.M)
+text = re.sub(r"^PKG_HASH:=.*$", "PKG_HASH:=skip", text, flags=re.M)
+with open(path, "w", encoding="utf-8") as f:
+    f.write(text)
+PY
+  grep -q '_xiaoman.tar.gz' "$lucky_makefile" || {
+    echo "Error: Lucky xiaoman Makefile patch failed" >&2
+    exit 1
+  }
+
+  # 配套包 luci-app-lucky / luci-i18n-lucky-zh-cn 由同一上游源码随固件一起编译，
+  # 避免与文件服务上预编译 apk/ipk 重复装包；此处仅核对配套包目录可用。
+  curl -fsSL --retry 2 --max-time 60 -o /dev/null "https://release.66666.host/v${lucky_version}/apk/" || \
+    echo "::warning::Lucky companion package directory unreachable; source-built LuCI packages are used"
 fi
 
 if package_enabled luci-app-wechatpush; then
