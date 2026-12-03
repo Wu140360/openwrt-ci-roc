@@ -938,6 +938,125 @@ dtb_file=none
 (dtb not present in sysupgrade container or dtc unavailable)
 
 ########## 11. Lucky binary version string in rootfs (best effort) ##########
-lucky_bin=/tmp/sq/usr/bin/lucky
+lucky_bin=/tmp/sq/usr/bin/lucky size=20438989
+[lucky package file list]
+/etc/config/lucky
+/etc/init.d/lucky
+/usr/bin/lucky
+/usr/libexec/lucky-call
+/usr/libexec/lucky-watchdog
+/usr/share/lucky/arch
 V3.qu
 j~uv3.
+
+########## 12. DTB EXTRACTION FROM KERNEL / FACTORY UBI ##########
+kernel dtb_magic_offsets=[0, 5546512] count=2
+libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi dtb_magic_offsets=[266240, 5988880] count=2
+(no DTB containing q6_region found)
+
+########## 13. DEFAULT THEME / LANGUAGE / CONFIG IN ROOTFS ##########
+--- /tmp/sq/etc/config/luci
+config core main
+	option lang auto
+	option mediaurlbase /luci-static/bootstrap
+	option resourcebase /luci-static/resources
+	option ubuspath /ubus/
+	
+config extern flash_keep
+	option uci 		"/etc/config/"
+	option dropbear "/etc/dropbear/"
+	option openvpn	"/etc/openvpn/"
+	option passwd	"/etc/passwd"
+	option opkg		"/etc/opkg.conf"
+	option firewall	"/etc/firewall.user"
+	option uploads	"/lib/uci/upload/"
+	
+config internal languages
+	
+config internal sauth
+	option sessionpath "/tmp/luci-sessions"
+	option sessiontime 3600
+	
+config internal ccache
+	option enable 1
+		
+config internal themes
+
+config internal apply
+	option rollback 90
+	option holdoff 4
+	option timeout 5
+	option display 1.5
+
+--- /tmp/sq/etc/uci-defaults/30_luci-theme-aurora
+#!/bin/sh
+
+if [ "$PKG_UPGRADE" != 1 ]; then
+	uci get luci.themes.Aurora >/dev/null 2>&1 || \
+	uci batch <<-EOF
+		set luci.themes.Aurora=/luci-static/aurora
+		set luci.main.mediaurlbase=/luci-static/aurora
+		commit luci
+	EOF
+fi
+
+exit 0
+
+--- /tmp/sq/etc/uci-defaults/luci-i18n-aurora-config-zh-cn
+uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+
+--- /tmp/sq/etc/config/lucky
+config lucky
+        option enabled '1'
+        option logger '1'
+        option watchdog '0'
+        option configdir '/etc/config/lucky.daji'
+
+--- /tmp/sq/etc/sysupgrade.conf.d/aurora-device
+/etc/aurora/device.key
+/etc/aurora/device.hash
+
+[zh-cn i18n uci-defaults count] 11
+[wireless config exists?] NO
+[wifi .ko files in rootfs] 0
+[lucky startup script]
+#!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: MIT
+
+START=99
+STOP=15
+USE_PROCD=1
+EXTRA_COMMANDS="watchdog"
+EXTRA_HELP="	watchdog	Recover an unexpectedly stopped service"
+
+PROG=/usr/bin/lucky
+DEFAULT_CONFIG_DIR=/etc/config/lucky.daji
+STOP_MARKER=/var/run/lucky.stopped
+WATCHDOG_LAST=/var/run/lucky-watchdog.last
+
+validate_config_dir() {
+	local newline
+	newline='
+'
+	case "$1" in
+	*"$newline"* | //* | / | /proc | /proc/* | /sys | /sys/* | /dev | /dev/* | /run | /run/* | */../* | */.. | */./* | */.) ;;
+	/*) return 0 ;;
+	*) ;;
+	esac
+	logger -t lucky -p daemon.err "Rejected unsafe config directory: $1"
+	return 1
+}
+
+start_instance() {
+	local section="$1"
+	local enabled config_dir logger_enabled
+
+	config_get_bool enabled "$section" enabled 0
+	[ "$enabled" -eq 1 ] || return 0
+
+	config_get config_dir "$section" configdir "$DEFAULT_CONFIG_DIR"
+	config_get_bool logger_enabled "$section" logger 1
+	validate_config_dir "$config_dir" || return 1
+	umask 077
+	mkdir -p "$config_dir" || return 1
+
