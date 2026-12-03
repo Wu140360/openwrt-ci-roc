@@ -843,94 +843,14 @@ drwxr-xr-x 0/0               0 2026-12-01 00:23 sysupgrade-zn_m2/
 -rw-r--r-- 0/0        46045184 2026-12-01 00:23 sysupgrade-zn_m2/root
 [extracted files]
 /tmp/sysex/sysupgrade-zn_m2/CONTROL 12 bytes
-/tmp/sysex/sysupgrade-zn_m2/root 46045184 bytes
 /tmp/sysex/sysupgrade-zn_m2/kernel 5584704 bytes
+/tmp/sysex/sysupgrade-zn_m2/root 46045184 bytes
 [CONTROL / metadata]
 --- /tmp/sysex/sysupgrade-zn_m2/CONTROL
 BOARD=zn_m2
 
 [rootfs: wifi drivers, lucky, openclash, aurora, usb modules]
-rootfs_entries=2704
--rw------- root/root               429 2026-12-01 00:23 squashfs-root/etc/config/gecoosac
--rw------- root/root               144 2026-12-01 00:23 squashfs-root/etc/config/lucky
--rw-r--r-- root/root              7872 2026-12-01 00:23 squashfs-root/etc/config/openclash
-drwxr-xr-x root/root                26 2026-12-01 00:23 squashfs-root/etc/gecoosac
-drwxr-xr-x root/root                 3 2026-12-01 00:23 squashfs-root/etc/gecoosac/tls
--rwxr-xr-x root/root              1350 2026-12-01 00:23 squashfs-root/etc/hotplug.d/firmware/11-ath11k-caldata
--rwxr-xr-x root/root             14509 2026-12-01 00:23 squashfs-root/etc/init.d/gecoosac
--rwxr-xr-x root/root              2774 2026-12-01 00:23 squashfs-root/etc/init.d/lucky
--rwxr-xr-x root/root            194982 2026-12-01 00:23 squashfs-root/etc/init.d/openclash
-lrwxrwxrwx root/root                29 2026-12-01 00:23 squashfs-root/etc/modules-boot.d/53-usb-dwc3-qcom -> ../modules.d/53-usb-dwc3-qcom
-lrwxrwxrwx root/root                24 2026-12-01 00:23 squashfs-root/etc/modules-boot.d/54-usb-dwc3 -> ../modules.d/54-usb-dwc3
-lrwxrwxrwx root/root                28 2026-12-01 00:23 squashfs-root/etc/modules-boot.d/54-usb-xhci-hcd -> ../modules.d/54-usb-xhci-hcd
--rw-r--r-- root/root                10 2026-12-01 00:23 squashfs-root/etc/modules.d/53-usb-dwc3-qcom
--rw-r--r-- root/root                 5 2026-12-01 00:23 squashfs-root/etc/modules.d/54-usb-dwc3
--rw-r--r-- root/root                 9 2026-12-01 00:23 squashfs-root/etc/modules.d/54-usb-xhci-hcd
-drwxr-xr-x root/root               163 2026-12-01 00:23 squashfs-root/etc/openclash
--rw-r--r-- root/root            205449 2026-12-01 00:23 squashfs-root/etc/openclash/Country.mmdb
--rw-r--r-- root/root          10407328 2026-12-01 00:23 squashfs-root/etc/openclash/GeoSite.dat
--rw-r--r-- root/root             28426 2026-12-01 00:23 squashfs-root/etc/openclash/china_ip6_route.ipset
--rw-r--r-- root/root             65698 2026-12-01 00:23 squashfs-root/etc/openclash/china_ip_route.ipset
-drwxr-xr-x root/root               645 2026-12-01 00:23 squashfs-root/etc/openclash/custom
--rw-r--r-- root/root                32 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_chnroute6_pass.list
--rw-r--r-- root/root                27 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_chnroute_pass.list
--rw-r--r-- root/root                10 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_domain_dns.list
--rw-r--r-- root/root               324 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_domain_dns_policy.list
--rw-r--r-- root/root              2812 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_fake_filter.list
--rw-r--r-- root/root              1122 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_fallback_filter.yaml
--rw-r--r-- root/root               267 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_firewall_rules.sh
--rw-r--r-- root/root               412 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_hosts.list
--rw-r--r-- root/root               443 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_localnetwork_ipv4.list
--rw-r--r-- root/root               696 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_localnetwork_ipv6.list
--rw-r--r-- root/root              6899 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_overwrite.sh
--rw-r--r-- root/root               344 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_proxy_server_dns_policy.list
--rw-r--r-- root/root              3338 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_rules.list
--rw-r--r-- root/root               954 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_rules_2.list
--rw-r--r-- root/root              1157 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_sniffer.yaml
-drwxr-xr-x root/root                86 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite
--rw-r--r-- root/root               794 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite/Google_Play
--rw-r--r-- root/root               228 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite/Tailscale
--rw-r--r-- root/root               910 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite/WiFi_Calling
--rw-r--r-- root/root             20623 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite/default
-drwxr-xr-x root/root                39 2026-12-01 00:23 squashfs-root/etc/openclash/rule_provider
--rw-r--r-- root/root            556732 2026-12-01 00:23 squashfs-root/etc/openclash/rule_provider/oc-cn-domain.mrs
-lrwxrwxrwx root/root                18 2026-12-01 00:23 squashfs-root/etc/rc.d/K10gecoosac -> ../init.d/gecoosac
-lrwxrwxrwx root/root                15 2026-12-01 00:23 squashfs-root/etc/rc.d/K15lucky -> ../init.d/lucky
-lrwxrwxrwx root/root                19 2026-12-01 00:23 squashfs-root/etc/rc.d/K15openclash -> ../init.d/openclash
-lrwxrwxrwx root/root                18 2026-12-01 00:23 squashfs-root/etc/rc.d/S90gecoosac -> ../init.d/gecoosac
-lrwxrwxrwx root/root                15 2026-12-01 00:23 squashfs-root/etc/rc.d/S99lucky -> ../init.d/lucky
-lrwxrwxrwx root/root                19 2026-12-01 00:23 squashfs-root/etc/rc.d/S99openclash -> ../init.d/openclash
--rw-r--r-- root/root                47 2026-12-01 00:23 squashfs-root/etc/sysupgrade.conf.d/aurora-device
--rw-r--r-- root/root               235 2026-12-01 00:23 squashfs-root/etc/uci-defaults/30_luci-theme-aurora
--rw-r--r-- root/root              6210 2026-12-01 00:23 squashfs-root/etc/uci-defaults/80_aurora
--rwxr-xr-x root/root               580 2026-12-01 00:23 squashfs-root/etc/uci-defaults/81_aurora-fonts
--rwxr-xr-x root/root              5883 2026-12-01 00:23 squashfs-root/etc/uci-defaults/gecoosac
--rwxr-xr-x root/root               358 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-gecoosac
--rw-r--r-- root/root                82 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-i18n-aurora-config-zh-cn
--rw-r--r-- root/root                82 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-i18n-gecoosac-zh-cn
--rw-r--r-- root/root                82 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-i18n-lucky-zh-cn
--rw-r--r-- root/root             11974 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-openclash
--rw-r--r-- root/root                36 2026-12-01 00:23 squashfs-root/lib/apk/packages/gecoosac.conffiles
--rw-r--r-- root/root                86 2026-12-01 00:23 squashfs-root/lib/apk/packages/gecoosac.conffiles_static
--rw-r--r-- root/root               146 2026-12-01 00:23 squashfs-root/lib/apk/packages/gecoosac.list
--rw-r--r-- root/root               104 2026-12-01 00:23 squashfs-root/lib/apk/packages/kmod-usb-dwc3-qcom.list
--rw-r--r-- root/root                89 2026-12-01 00:23 squashfs-root/lib/apk/packages/kmod-usb-dwc3.list
--rw-r--r-- root/root               101 2026-12-01 00:23 squashfs-root/lib/apk/packages/kmod-usb-xhci-hcd.list
--rw-r--r-- root/root              1124 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-app-aurora-config.list
--rw-r--r-- root/root               199 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-app-gecoosac.list
--rw-r--r-- root/root               735 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-app-lucky.list
--rw-r--r-- root/root             11751 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-app-openclash.list
--rw-r--r-- root/root                95 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-i18n-aurora-config-zh-cn.list
--rw-r--r-- root/root                85 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-i18n-gecoosac-zh-cn.list
--rw-r--r-- root/root                79 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-i18n-lucky-zh-cn.list
--rw-r--r-- root/root              1527 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-theme-aurora.list
--rw-r--r-- root/root                18 2026-12-01 00:23 squashfs-root/lib/apk/packages/lucky.conffiles
--rw-r--r-- root/root                83 2026-12-01 00:23 squashfs-root/lib/apk/packages/lucky.conffiles_static
--rw-r--r-- root/root               125 2026-12-01 00:23 squashfs-root/lib/apk/packages/lucky.list
--rw-r--r-- root/root             18392 2026-12-01 00:23 squashfs-root/lib/modules/6.12.118/dwc3-qcom.ko
--rw-r--r-- root/root             79304 2026-12-01 00:23 squashfs-root/lib/modules/6.12.118/dwc3.ko
--rw-r--r-- root/root            214600 2026-12-01 00:23 squashfs-root/lib/modules/6.12.118/xhci-hcd.ko
--rw-r--r-- root/root             18712 2026-12-01 00:23 squashfs-root/lib/modules/6.12.118/xhci-pci.ko
+rootfs_entries=0
 [wifi .ko count] 0
 
 ########## 10. DEVICE TREE (DTB) VERIFICATION ##########
@@ -938,125 +858,350 @@ dtb_file=none
 (dtb not present in sysupgrade container or dtc unavailable)
 
 ########## 11. Lucky binary version string in rootfs (best effort) ##########
-lucky_bin=/tmp/sq/usr/bin/lucky size=20438989
+lucky_bin=none size=
 [lucky package file list]
-/etc/config/lucky
-/etc/init.d/lucky
-/usr/bin/lucky
-/usr/libexec/lucky-call
-/usr/libexec/lucky-watchdog
-/usr/share/lucky/arch
-V3.qu
-j~uv3.
 
 ########## 12. DTB EXTRACTION FROM KERNEL / FACTORY UBI ##########
 kernel dtb_magic_offsets=[0, 5546512] count=2
+  offset=0 dtc_rc=1 lines=1 keys=[]
+  offset=5546512 dtc_rc=0 lines=1818 keys=['wifi@', 'reserved-memory', 'memory@', 'ipq6018', 'soc@']
+FOUND_DTB file=kernel offset=5546512
 libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi dtb_magic_offsets=[266240, 5988880] count=2
-(no DTB containing q6_region found)
+  offset=266240 dtc_rc=1 lines=1 keys=[]
+  offset=5988880 dtc_rc=0 lines=1818 keys=['wifi@', 'reserved-memory', 'memory@', 'ipq6018', 'soc@']
+found= True
+[q6_region / 16MB / 0x1000000 / 4a000000]
+186-		};
+187-	};
+188-
+189:	reserved-memory {
+190-		#address-cells = <0x02>;
+191-		#size-cells = <0x02>;
+192-		ranges;
+193-
+194-		memory@60000 {
+195-			reg = <0x00 0x60000 0x00 0x6000>;
+196-			no-map;
+197-			phandle = <0x07>;
+198-		};
+199-
+200-		memory@40000000 {
+201:			reg = <0x00 0x40000000 0x00 0x1000000>;
+202-			no-map;
+203-			phandle = <0x25>;
+204-		};
+205-
+206-		bootloader@4a100000 {
+207-			reg = <0x00 0x4a100000 0x00 0x400000>;
+208-			no-map;
+209-		};
+--
+225-		};
+226-
+227-		memory@4ab00000 {
+228:			reg = <0x00 0x4ab00000 0x00 0x1000000>;
+229-			no-map;
+230-			phandle = <0x1d>;
+231-		};
+232-
+233-		q6_etr_dump@50b00000 {
+234-			reg = <0x00 0x50b00000 0x00 0x100000>;
+235-			no-map;
+236-		};
+--
+413-
+414-		pinctrl@1000000 {
+415-			compatible = "qcom,ipq6018-pinctrl";
+416:			reg = <0x00 0x1000000 0x00 0x300000>;
+417-			interrupts = <0x00 0xd0 0x04>;
+418-			gpio-controller;
+419-			#gpio-cells = <0x02>;
+420-			gpio-ranges = <0x0d 0x00 0x00 0x50>;
+421-			interrupt-controller;
+422-			#interrupt-cells = <0x02>;
+423-			gpio-reserved-ranges = <0x14 0x01>;
+424-			phandle = <0x0d>;
+--
+825-		timer@b120000 {
+826-			#address-cells = <0x01>;
+827-			#size-cells = <0x01>;
+828:			ranges = <0x00 0x00 0x00 0x10000000>;
+829-			compatible = "arm,armv7-timer-mem";
+830-			reg = <0x00 0xb120000 0x00 0x1000>;
+831-
+832-			frame@b120000 {
+833-				frame-number = <0x00>;
+834-				interrupts = <0x00 0x08 0x04 0x00 0x07 0x04>;
+835-				reg = <0xb121000 0x1000 0xb122000 0x1000>;
+836-			};
+--
+880-
+881-		wifi@c000000 {
+882-			compatible = "qcom,ipq6018-wifi";
+883:			reg = <0x00 0xc000000 0x00 0x1000000>;
+884-			qcom,rproc = <0x1a>;
+885-			interrupts = <0x00 0x140 0x01 0x00 0x13f 0x01 0x00 0x13e 0x01 0x00 0x13d 0x01 0x00 0x13c 0x01 0x00 0x13b 0x01 0x00 0x13a 0x01 0x00 0x137 0x01 0x00 0x136 0x01 0x00 0x19b 0x01 0x00 0x19a 0x01 0x00 0x28 0x01 0x00 0x27 0x01 0x00 0x12e 0x01 0x00 0x12d 0x01 0x00 0x25 0x01 0x00 0x24 0x01 0x00 0x128 0x01 0x00 0x127 0x01 0x00 0x126 0x01 0x00 0x125 0x01 0x00 0x124 0x01 0x00 0x123 0x01 0x00 0x122 0x01 0x00 0x121 0x01 0x00 0x120 0x01 0x00 0xef 0x01 0x00 0xec 0x01 0x00 0xeb 0x01 0x00 0xea 0x01 0x00 0xe9 0x01 0x00 0xe8 0x01 0x00 0xe7 0x01 0x00 0xe6 0x01 0x00 0xe5 0x01 0x00 0xe4 0x01 0x00 0xe0 0x01 0x00 0xdf 0x01 0x00 0xcb 0x01 0x00 0xb7 0x01 0x00 0xb4 0x01 0x00 0xb3 0x01 0x00 0xb2 0x01 0x00 0xb1 0x01 0x00 0xb0 0x01 0x00 0xa3 0x01 0x00 0xa2 0x01 0x00 0xa0 0x01 0x00 0x9f 0x01 0x00 0x9e 0x01 0x00 0x9d 0x01 0x00 0x9c 0x01>;
+886-			interrupt-names = "misc-pulse1\0misc-latch\0sw-exception\0watchdog\0ce0\0ce1\0ce2\0ce3\0ce4\0ce5\0ce6\0ce7\0ce8\0ce9\0ce10\0ce11\0host2wbm-desc-feed\0host2reo-re-injection\0host2reo-command\0host2rxdma-monitor-ring3\0host2rxdma-monitor-ring2\0host2rxdma-monitor-ring1\0reo2ost-exception\0wbm2host-rx-release\0reo2host-status\0reo2host-destination-ring4\0reo2host-destination-ring3\0reo2host-destination-ring2\0reo2host-destination-ring1\0rxdma2host-monitor-destination-mac3\0rxdma2host-monitor-destination-mac2\0rxdma2host-monitor-destination-mac1\0ppdu-end-interrupts-mac3\0ppdu-end-interrupts-mac2\0ppdu-end-interrupts-mac1\0rxdma2host-monitor-status-ring-mac3\0rxdma2host-monitor-status-ring-mac2\0rxdma2host-monitor-status-ring-mac1\0host2rxdma-host-buf-ring-mac3\0host2rxdma-host-buf-ring-mac2\0host2rxdma-host-buf-ring-mac1\0rxdma2host-destination-ring-mac3\0rxdma2host-destination-ring-mac2\0rxdma2host-destination-ring-mac1\0host2tcl-input-ring4\0host2tcl-input-ring3\0host2tcl-input-ring2\0host2tcl-input-ring1\0wbm2host-tx-completions-ring3\0wbm2host-tx-completions-ring2\0wbm2host-tx-completions-ring1\0tcl2host-status-ring";
+887-			status = "disabled";
+888-			qcom,ath11k-fw-memory-mode = <0x01>;
+889-			qcom,ath11k-calibration-variant = "ZN-M2";
+890-		};
+891-
+--
+990-
+991-			ess-switch@3a000000 {
+992-				compatible = "qcom,ess-switch-ipq60xx";
+993:				reg = <0x3a000000 0x1000000>;
+994-				switch_access_mode = "local bus";
+995-				clocks = <0x0a 0xb7 0x0a 0xb8 0x0a 0x8d 0x0a 0x98 0x0a 0x99 0x0a 0x9c 0x0a 0x7b 0x0a 0x7c 0x0a 0x7d 0x0a 0x7e 0x0a 0x7f 0x0a 0x70 0x0a 0x6f 0x0a 0x77 0x0a 0x76 0x0a 0x63 0x0a 0x62 0x0a 0x71 0x0a 0x5b 0x0a 0x64 0x0a 0xae 0x0a 0x60 0x0a 0x72 0x0a 0x65 0x0a 0x66 0x0a 0x67 0x0a 0x68 0x0a 0x69 0x0a 0x6a 0x0a 0x6b 0x0a 0x6c 0x0a 0x6d 0x0a 0x6e 0x0a 0x8e 0x0a 0x8f 0x0a 0x90 0x0a 0x91 0x0a 0x92 0x0a 0x93 0x0a 0x94 0x0a 0x95 0x0a 0x96 0x0a 0x97 0x0a 0x9a 0x0a 0x9b 0x0a 0x0c 0x0a 0x0d 0x0a 0xf2>;
+996-				clock-names = "cmn_ahb_clk\0cmn_sys_clk\0uniphy0_ahb_clk\0uniphy0_sys_clk\0uniphy1_ahb_clk\0uniphy1_sys_clk\0port1_mac_clk\0port2_mac_clk\0port3_mac_clk\0port4_mac_clk\0port5_mac_clk\0nss_ppe_clk\0nss_ppe_cfg_clk\0nssnoc_ppe_clk\0nssnoc_ppe_cfg_clk\0nss_edma_clk\0nss_edma_cfg_clk\0nss_ppe_ipe_clk\0gcc_mdio_ahb_clk\0gcc_nss_noc_clk\0gcc_nssnoc_snoc_clk\0gcc_nss_crypto_clk\0gcc_nss_ptp_ref_clk\0nss_port1_rx_clk\0nss_port1_tx_clk\0nss_port2_rx_clk\0nss_port2_tx_clk\0nss_port3_rx_clk\0nss_port3_tx_clk\0nss_port4_rx_clk\0nss_port4_tx_clk\0nss_port5_rx_clk\0nss_port5_tx_clk\0uniphy0_port1_rx_clk\0uniphy0_port1_tx_clk\0uniphy0_port2_rx_clk\0uniphy0_port2_tx_clk\0uniphy0_port3_rx_clk\0uniphy0_port3_tx_clk\0uniphy0_port4_rx_clk\0uniphy0_port4_tx_clk\0uniphy0_port5_rx_clk\0uniphy0_port5_tx_clk\0uniphy1_port5_rx_clk\0uniphy1_port5_tx_clk\0nss_port5_rx_clk_src\0nss_port5_tx_clk_src\0gcc_snoc_nssnoc_clk";
+997-				resets = <0x0a 0x68 0x0a 0x69 0x0a 0x6a 0x0a 0x6b 0x0a 0x6c 0x0a 0x70 0x0a 0x71 0x0a 0x72 0x0a 0x73 0x0a 0x74 0x0a 0x75 0x0a 0x76 0x0a 0x77 0x0a 0x78 0x0a 0x79 0x0a 0x7a 0x0a 0x7b>;
+998-				reset-names = "ppe_rst\0uniphy0_soft_rst\0uniphy0_xpcs_rst\0uniphy1_soft_rst\0uniphy1_xpcs_rst\0nss_port1_rst\0nss_port2_rst\0nss_port3_rst\0nss_port4_rst\0nss_port5_rst\0uniphy0_port1_dis\0uniphy0_port2_dis\0uniphy0_port3_dis\0uniphy0_port4_dis\0uniphy0_port5_dis\0uniphy0_port_4_5_rst\0uniphy0_port_4_rst";
+999-				mdio-bus = <0x20>;
+1000-				switch_cpu_bmp = <0x01>;
+1001-				switch_inner_bmp = <0xc0>;
+[memory node]
+192-		ranges;
+193-
+194:		memory@60000 {
+195-			reg = <0x00 0x60000 0x00 0x6000>;
+196-			no-map;
+197-			phandle = <0x07>;
+198-		};
+199-
+200:		memory@40000000 {
+201-			reg = <0x00 0x40000000 0x00 0x1000000>;
+202-			no-map;
+203-			phandle = <0x25>;
+204-		};
+205-
+--
+214-		};
+215-
+216:		memory@4a600000 {
+217-			reg = <0x00 0x4a600000 0x00 0x400000>;
+218-			no-map;
+219-		};
+220-
+221:		memory@4aa00000 {
+222-			reg = <0x00 0x4aa00000 0x00 0x100000>;
+223-			no-map;
+224-			phandle = <0x08>;
+225-		};
+226-
+227:		memory@4ab00000 {
+228-			reg = <0x00 0x4ab00000 0x00 0x1000000>;
+229-			no-map;
+230-			phandle = <0x1d>;
+231-		};
+232-
+[wifi nodes / disabled status]
+171-
+172-	remoteproc {
+173-		compatible = "qcom,ipq6018-rpm-proc\0qcom,rpm-proc";
+174:		status = "disabled";
+175-
+176-		glink-edge {
+177-			compatible = "qcom,glink-rpm";
+178-			interrupts = <0x00 0xa8 0x01>;
+179-			qcom,rpm-msg-ram = <0x07>;
+180-			mboxes = <0x03 0x00>;
+181-
+182-			rpm-requests {
+183-				compatible = "qcom,rpm-ipq6018\0qcom,glink-smd-rpm";
+184-				qcom,glink-channels = "rpm_requests";
+--
+505-				assigned-clocks = <0x0a 0xc1>;
+506-				assigned-clock-rates = <0x5f5e100>;
+507-				#pwm-cells = <0x02>;
+508:				status = "disabled";
+509-			};
+510-		};
+511-
+512-		usb@70f8800 {
+513-			compatible = "qcom,ipq6018-dwc3\0qcom,dwc3";
+514-			reg = <0x00 0x70f8800 0x00 0x400>;
+515-			#address-cells = <0x02>;
+516-			#size-cells = <0x02>;
+517-			ranges;
+518-			clocks = <0x0a 0xa3 0x0a 0xa6 0x0a 0xa4>;
+--
+549-			clock-names = "iface\0core\0xo";
+550-			resets = <0x0a 0x2d>;
+551-			max-frequency = <0xb71b000>;
+552:			status = "disabled";
+553-		};
+554-
+555-		dma-controller@7884000 {
+556-			compatible = "qcom,bam-v1.7.0";
+557-			reg = <0x00 0x7884000 0x00 0x2b000>;
+558-			interrupts = <0x00 0xee 0x04>;
+559-			clocks = <0x0a 0x43>;
+560-			clock-names = "bam_clk";
+561-			#dma-cells = <0x01>;
+562-			qcom,ee = <0x00>;
+--
+569-			interrupts = <0x00 0x6b 0x04>;
+570-			clocks = <0x0a 0x50 0x0a 0x43>;
+571-			clock-names = "core\0iface";
+572:			status = "disabled";
+573-		};
+574-
+575-		serial@78b0000 {
+576-			compatible = "qcom,msm-uartdm-v1.4\0qcom,msm-uartdm";
+577-			reg = <0x00 0x78b0000 0x00 0x200>;
+578-			interrupts = <0x00 0x6c 0x04>;
+579-			clocks = <0x0a 0x51 0x0a 0x43>;
+580-			clock-names = "core\0iface";
+581:			status = "disabled";
+582-		};
+583-
+584-		serial@78b1000 {
+585-			compatible = "qcom,msm-uartdm-v1.4\0qcom,msm-uartdm";
+586-			reg = <0x00 0x78b1000 0x00 0x200>;
+587-			interrupts = <0x00 0x132 0x04>;
+588-			clocks = <0x0a 0x52 0x0a 0x43>;
+589-			clock-names = "core\0iface";
+590-			status = "okay";
+591-			pinctrl-0 = <0x11>;
+--
+598-			interrupts = <0x00 0x133 0x04>;
+599-			clocks = <0x0a 0x53 0x0a 0x43>;
+600-			clock-names = "core\0iface";
+601:			status = "disabled";
+602-		};
+603-
+604-		serial@78b3000 {
+605-			compatible = "qcom,msm-uartdm-v1.4\0qcom,msm-uartdm";
+606-			reg = <0x00 0x78b3000 0x00 0x200>;
+607-			interrupts = <0x00 0x134 0x04>;
+608-			clocks = <0x0a 0x54 0x0a 0x43>;
+609-			clock-names = "core\0iface";
+610:			status = "disabled";
+611-		};
+612-
+613-		serial@78b4000 {
+614-			compatible = "qcom,msm-uartdm-v1.4\0qcom,msm-uartdm";
+615-			reg = <0x00 0x78b4000 0x00 0x200>;
+616-			interrupts = <0x00 0x135 0x04>;
+617-			clocks = <0x0a 0x55 0x0a 0x43>;
+618-			clock-names = "core\0iface";
+619:			status = "disabled";
+620-		};
+621-
+622-		spi@78b5000 {
+623-			compatible = "qcom,spi-qup-v2.2.1";
+624-			#address-cells = <0x01>;
+625-			#size-cells = <0x00>;
+626-			reg = <0x00 0x78b5000 0x00 0x600>;
+627-			interrupts = <0x00 0x5f 0x04>;
+628-			clocks = <0x0a 0x45 0x0a 0x43>;
+629-			clock-names = "core\0iface";
+--
+644-			clock-names = "core\0iface";
+645-			dmas = <0x12 0x0e 0x12 0x0f>;
+646-			dma-names = "tx\0rx";
+647:			status = "disabled";
+648-		};
+649-
+650-		spi@78b9000 {
+651-			compatible = "qcom,spi-qup-v2.2.1";
+652-			#address-cells = <0x01>;
+653-			#size-cells = <0x00>;
+654-			reg = <0x00 0x78b9000 0x00 0x600>;
+655-			interrupts = <0x00 0x12b 0x04>;
+656-			clocks = <0x0a 0x4d 0x0a 0x43>;
+657-			clock-names = "core\0iface";
+658-			dmas = <0x12 0x14 0x12 0x15>;
+659-			dma-names = "tx\0rx";
+660:			status = "disabled";
+661-		};
+[usb nodes]
+263-		compatible = "simple-bus";
+264-
+265:		qusb@59000 {
+266-			compatible = "qcom,ipq6018-qusb2-phy";
+267-			reg = <0x00 0x59000 0x00 0x180>;
+268-			#phy-cells = <0x00>;
+269-			clocks = <0x0a 0xa5 0x0b>;
+270-			clock-names = "cfg_ahb\0ref";
+271-			resets = <0x0a 0x2c>;
+--
+288-		};
+289-
+290:		qusb@79000 {
+291-			compatible = "qcom,ipq6018-qusb2-phy";
+292-			reg = <0x00 0x79000 0x00 0x180>;
+293-			#phy-cells = <0x00>;
+294-			clocks = <0x0a 0xa0 0x0b>;
+295-			clock-names = "cfg_ahb\0ref";
+296-			resets = <0x0a 0x2b>;
+--
+510-		};
+511-
+512:		usb@70f8800 {
+513:			compatible = "qcom,ipq6018-dwc3\0qcom,dwc3";
+514-			reg = <0x00 0x70f8800 0x00 0x400>;
+515-			#address-cells = <0x02>;
+516-			#size-cells = <0x02>;
+517-			ranges;
+518-			clocks = <0x0a 0xa3 0x0a 0xa6 0x0a 0xa4>;
+519-			clock-names = "core\0sleep\0mock_utmi";
+--
+525-			status = "okay";
+526-
+527:			usb@7000000 {
+528:				compatible = "snps,dwc3";
+529-				reg = <0x00 0x7000000 0x00 0xcd00>;
+530-				interrupts = <0x00 0x63 0x04>;
+531-				phys = <0x10>;
+532-				phy-names = "usb2-phy";
+533-				tx-fifo-resize;
+534-				snps,is-utmi-l1-suspend;
+--
+744-		};
+745-
+746:		usb@8af8800 {
+747:			compatible = "qcom,ipq6018-dwc3\0qcom,dwc3";
+748-			reg = <0x00 0x8af8800 0x00 0x400>;
+749-			#address-cells = <0x02>;
+750-			#size-cells = <0x02>;
+751-			ranges;
+752-			clocks = <0x0a 0xba 0x0a 0x9e 0x0a 0xa2 0x0a 0x9f>;
+753-			clock-names = "cfg_noc\0core\0sleep\0mock_utmi";
+--
+759-			status = "okay";
+760-
+761:			usb@8a00000 {
+762:				compatible = "snps,dwc3";
+763-				reg = <0x00 0x8a00000 0x00 0xcd00>;
+764-				interrupts = <0x00 0x8c 0x04>;
+765-				phys = <0x17 0x18>;
+[model / compatible]
+7:	model = "ZN M2";
+8:	compatible = "zn,m2\0qcom,ipq6018";
+13:			compatible = "fixed-clock";
+20:			compatible = "fixed-clock";
+33:			compatible = "arm,cortex-a53";
+46:			compatible = "arm,cortex-a53";
+59:			compatible = "arm,cortex-a53";
+72:			compatible = "arm,cortex-a53";
+84:			compatible = "cache";
+94:			compatible = "qcom,scm-ipq6018\0qcom,scm";
+100:		compatible = "operating-points-v2-kryo-cpu";
+163:		compatible = "arm,cortex-a53-pmu";
+168:		compatible = "arm,psci-1.0";
+173:		compatible = "qcom,ipq6018-rpm-proc\0qcom,rpm-proc";
+177:			compatible = "qcom,glink-rpm";
 
 ########## 13. DEFAULT THEME / LANGUAGE / CONFIG IN ROOTFS ##########
---- /tmp/sq/etc/config/luci
-config core main
-	option lang auto
-	option mediaurlbase /luci-static/bootstrap
-	option resourcebase /luci-static/resources
-	option ubuspath /ubus/
-	
-config extern flash_keep
-	option uci 		"/etc/config/"
-	option dropbear "/etc/dropbear/"
-	option openvpn	"/etc/openvpn/"
-	option passwd	"/etc/passwd"
-	option opkg		"/etc/opkg.conf"
-	option firewall	"/etc/firewall.user"
-	option uploads	"/lib/uci/upload/"
-	
-config internal languages
-	
-config internal sauth
-	option sessionpath "/tmp/luci-sessions"
-	option sessiontime 3600
-	
-config internal ccache
-	option enable 1
-		
-config internal themes
-
-config internal apply
-	option rollback 90
-	option holdoff 4
-	option timeout 5
-	option display 1.5
-
---- /tmp/sq/etc/uci-defaults/30_luci-theme-aurora
-#!/bin/sh
-
-if [ "$PKG_UPGRADE" != 1 ]; then
-	uci get luci.themes.Aurora >/dev/null 2>&1 || \
-	uci batch <<-EOF
-		set luci.themes.Aurora=/luci-static/aurora
-		set luci.main.mediaurlbase=/luci-static/aurora
-		commit luci
-	EOF
-fi
-
-exit 0
-
---- /tmp/sq/etc/uci-defaults/luci-i18n-aurora-config-zh-cn
-uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
-
---- /tmp/sq/etc/config/lucky
-config lucky
-        option enabled '1'
-        option logger '1'
-        option watchdog '0'
-        option configdir '/etc/config/lucky.daji'
-
---- /tmp/sq/etc/sysupgrade.conf.d/aurora-device
-/etc/aurora/device.key
-/etc/aurora/device.hash
-
-[zh-cn i18n uci-defaults count] 11
+[zh-cn i18n uci-defaults count] 0
 [wireless config exists?] NO
 [wifi .ko files in rootfs] 0
 [lucky startup script]
-#!/bin/sh /etc/rc.common
-# SPDX-License-Identifier: MIT
 
-START=99
-STOP=15
-USE_PROCD=1
-EXTRA_COMMANDS="watchdog"
-EXTRA_HELP="	watchdog	Recover an unexpectedly stopped service"
-
-PROG=/usr/bin/lucky
-DEFAULT_CONFIG_DIR=/etc/config/lucky.daji
-STOP_MARKER=/var/run/lucky.stopped
-WATCHDOG_LAST=/var/run/lucky-watchdog.last
-
-validate_config_dir() {
-	local newline
-	newline='
-'
-	case "$1" in
-	*"$newline"* | //* | / | /proc | /proc/* | /sys | /sys/* | /dev | /dev/* | /run | /run/* | */../* | */.. | */./* | */.) ;;
-	/*) return 0 ;;
-	*) ;;
-	esac
-	logger -t lucky -p daemon.err "Rejected unsafe config directory: $1"
-	return 1
-}
-
-start_instance() {
-	local section="$1"
-	local enabled config_dir logger_enabled
-
-	config_get_bool enabled "$section" enabled 0
-	[ "$enabled" -eq 1 ] || return 0
-
-	config_get config_dir "$section" configdir "$DEFAULT_CONFIG_DIR"
-	config_get_bool logger_enabled "$section" logger 1
-	validate_config_dir "$config_dir" || return 1
-	umask 077
-	mkdir -p "$config_dir" || return 1
-
+########## 14. LANGUAGE SETTINGS ##########
+[uci-defaults with lang / zh_cn / locale]
+[default-settings-chn package files]
+[luci config lang / theme]
+[aurora theme uci-defaults]
