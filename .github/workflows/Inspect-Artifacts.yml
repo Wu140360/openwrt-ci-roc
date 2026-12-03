@@ -117,7 +117,7 @@ jobs:
               echo "--- $f"; head -c 1500 "$f"; echo
             done
             echo "[rootfs: wifi drivers, lucky, openclash, aurora, usb modules]"
-            ROOT=$(find /tmp/sysex -type f -size +5M | head -1)
+            ROOT=$(ls -S /tmp/sysex/sysupgrade-zn_m2/* 2>/dev/null | head -1)
             if [ -n "$ROOT" ] && command -v unsquashfs >/dev/null; then
               unsquashfs -ll "$ROOT" 2>/dev/null > /tmp/rootlist.txt
               echo "rootfs_entries=$(wc -l < /tmp/rootlist.txt)"
@@ -179,6 +179,8 @@ jobs:
             grep -n -B2 -A6 -iE 'usb@|dwc3' /tmp/board.dts | head -60
             echo "[model / compatible]"
             grep -n -E 'model =|compatible = ' /tmp/board.dts | head -15
+            echo "[DTB head 140 lines: root memory node etc]"
+            head -140 /tmp/board.dts
           else
             echo "(no DTB containing q6_region found)"
           fi
