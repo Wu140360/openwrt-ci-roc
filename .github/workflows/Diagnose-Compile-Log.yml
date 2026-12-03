@@ -1,0 +1,62 @@
+name: Diagnose-Compile-Log
+
+# 轻量诊断：把指定 job 的编译日志错误行写回仓库，便于从 GitHub API 读取
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 要诊断的 job id
+        required: false
+        default: '143904957769'
+        type: string
+  push:
+    branches:
+      - zn-m2-nowifi-512m-usb
+    paths:
+      - '.github/workflows/Diagnose-Compile-Log.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  Diagnose:
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Fetch and extract compile log
+      env:
+        GH_TOKEN: ${{ github.token }}
+        JOB_ID: ${{ inputs.job_id }}
+      run: |
+        set -x
+        jid="${JOB_ID:-143904957769}"
+        curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+          "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/jobs/$jid/logs" -o /tmp/job.log
+        echo "log_bytes=$(wc -c < /tmp/job.log)"
+        sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' /tmp/job.log > /tmp/clean.log
+        {
+          echo "job_id=$jid"
+          echo "log_bytes=$(wc -c < /tmp/job.log)"
+          echo "=== ERROR / WARNING MATCHES ==="
+          grep -inE 'error:|Error [0-9]+|make\[[0-9]+\]: \*\*\*|No such file or directory|not found|failed|undefined reference|fatal error|recipe for target|collect2|Kconfig|unknown symbol|symbol' /tmp/clean.log \
+            | tail -250 | cut -c1-500
+          echo "=== LOG TAIL ==="
+          tail -150 /tmp/clean.log | cut -c1-500
+        } > /tmp/errors.txt
+        head -c 60000 /tmp/errors.txt > /tmp/errors-final.txt
+        cat /tmp/errors-final.txt
+
+    - name: Publish extracted errors to repository
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        git clone --depth 1 -b zn-m2-nowifi-512m-usb \
+          "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" out
+        mkdir -p out/diagnose
+        cp /tmp/errors-final.txt out/diagnose/compile-errors.txt
+        cd out
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add diagnose/compile-errors.txt
+        git commit -m "diagnose: compile log errors for job $JOB_ID" || echo "no changes"
+        git push origin zn-m2-nowifi-512m-usb
