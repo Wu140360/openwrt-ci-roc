@@ -1,0 +1,839 @@
+########## 1. RELEASE ASSET LIST ##########
+825267451	libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin	51640571
+825267324	libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi	53608448
+825267704	ZN-M2-NoWiFi-Custom.config	328483
+825267673	ZN-M2-NoWiFi-Custom.config.buildinfo	5285
+825267640	ZN-M2-NoWiFi-Custom.manifest	10865
+825267731	ZN-M2-NoWiFi-Custom.Packages.tar.gz	57202213
+825267607	ZN-M2-NoWiFi-Custom.third-party-sources.txt	743
+
+########## 2. BUILD JOB LOG: CUSTOM CONFIG / ERROR LINES ##########
+1:﻿2026-12-03T01:36:54.7634828Z Current runner version: '2.338.2'
+4:Version: 20261111.635
+18:Version: 20261122.23.1
+44:  release_summary: 兆能 M2（zn_m2）专用无 WiFi 固件：512M 内存 / 96M 大分区 / USB3.0。满血 NSS 且剔除 WiFi 部分，q6_region 缩至 16MB；Aurora 主题、全简体中文、ttyd 终端；集成 OpenClash（官方 master）、UPnP、集客 AC、WireGuard、nlbwmon、KMS 与 L
+49:  lucky_version: 
+151:autoconf is already the newest version (2.71-3).
+152:automake is already the newest version (1:1.16.5-1.3ubuntu1).
+153:bison is already the newest version (2:3.8.2+dfsg-1ubuntu0.24.04.1).
+154:bzip2 is already the newest version (1.0.8-5.1ubuntu0.1).
+155:cpio is already the newest version (2.15+dfsg-1ubuntu2.1).
+158:flex is already the newest version (2.6.4-8.2build1).
+159:gawk is already the newest version (1:5.2.1-2ubuntu0.1).
+161:git is already the newest version (1:2.56.1-0ppa1~ubuntu24.04.1).
+163:haveged is already the newest version (1.9.14-1ubuntu2).
+164:libncurses-dev is already the newest version (6.4+20240113-1ubuntu2.2).
+166:libtool is already the newest version (2.4.7-7build1).
+167:nano is already the newest version (7.2-2ubuntu0.2).
+169:p7zip-full is already the newest version (16.02+transitional.1).
+170:patch is already the newest version (2.7.6-7build3).
+172:pkgconf is already the newest version (1.8.1-2build1).
+174:python3 is already the newest version (3.12.3-0ubuntu2.1).
+175:python3-pip is already the newest version (24.0+dfsg-1ubuntu1.3).
+176:libpython3-dev is already the newest version (3.12.3-0ubuntu2.1).
+178:squashfs-tools is already the newest version (1:4.6.1-1build1).
+180:swig is already the newest version (4.2.0-2ubuntu1).
+181:texinfo is already the newest version (7.1-3build2).
+182:upx-ucl is already the newest version (4.2.2-3).
+183:unzip is already the newest version (6.0-28ubuntu4.1).
+184:vim is already the newest version (2:9.1.0016-1ubuntu7.20).
+187:xxd is already the newest version (2:9.1.0016-1ubuntu7.20).
+189:zlib1g-dev is already the newest version (1:1.3.dfsg-3.1ubuntu2.3).
+281:  scons-doc perlsgml w3-recs db5.3-util libapache2-mod-svn subversion-tools
+355:  qemu-utils scons sgml-data sgmlspl subversion t1utils teckit tex-gyre
+685:Get:315 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 subversion amd64 1.14.3-1build4 [908 kB]
+1790:Selecting previously unselected package subversion.
+1791:Preparing to unpack .../299-subversion_1.14.3-1build4_amd64.deb ...
+1792:Unpacking subversion (1.14.3-1build4) ...
+1827:Creating config file /etc/papersize with new version
+2152:Setting up subversion (1.14.3-1build4) ...
+2335:##[group]Getting Git version info
+2337:[command]/usr/bin/git version
+2338:git version 2.56.1
+2375:[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c26a165c43523bf5bd5e90004cee844ec4b95058:refs/remotes/origin/zn-m2-nowifi-512m-usb
+2409:    echo "Error: source clone failed after $attempt attempts" >&2
+2410:    exit 1
+2412:  echo "::warning::Source clone failed (attempt $attempt/3); retrying."
+2419:VERSION_INFO="$(git show -s --date=short --format="作者: %an<br/>时间: %cd<br/>内容: %s<br/>hash: %H")"
+2421:  echo "version_info<<EOF"
+2422:  echo "$VERSION_INFO"
+2425:VERSION_KERNEL="$(grep -oP 'LINUX_KERNEL_HASH-\K[0-9]+\.[0-9]+\.[0-9]+' "target/linux/generic/$KERNEL_FILE" | head -n 1 || true)"
+2426:echo "version_kernel=${VERSION_KERNEL:-unknown}" >> "$GITHUB_OUTPUT"
+2997:Collecting package info: feeds/packages/lang/python/python-awesomeversion
+3140:Collecting package info: feeds/packages/lang/python/python-semantic-version
+3274:Collecting package info: feeds/packages/libs/libdouble-conversion
+3293:Collecting package info: feeds/packages/libs/libgpg-error
+3895:Collecting package info: feeds/packages/net/subversion
+4684:Collecting package info: feeds/video/libs/libdouble-conversion
+4733:  LUCKY_VERSION: 
+4735:q6_region -> 16MB (no WiFi)
+4736:wifi DT node -> disabled
+4742:Cloning into 'package/luci-app-lucky'...
+4743:Lucky xiaoman candidate: https://release.66666.host/v3.8.1/3.8.1_xiaoman/lucky_3.8.1_Linux_arm64_xiaoman.tar.gz
+4768:Lucky xiaoman version: 3.8.1
+4808:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-nixio', which does not exist
+4809:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-jsonc', which does not exist
+4810:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-ip', which does not exist
+4811:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'luci-base/host', which does not exist
+4812:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'csstidy/host', which does not exist
+4813:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'luasrcdiet/host', which does not exist
+4920:Installing package 'libgpg-error' from packages
+5620:Installing package 'libdouble-conversion' from packages
+6175:Installing package 'python-semantic-version' from packages
+6187:Installing package 'python-awesomeversion' from packages
+6426:Installing package 'subversion' from packages
+6921:    echo "Error: make download failed after $attempt attempts" >&2
+6922:    exit 1
+6924:  echo "::warning::make download failed (attempt $attempt/3); removing incomplete files before retry."
+7137: make[2] -C package/luci-app-lucky/luci-app-lucky download
+7138: make[2] -C package/luci-app-lucky/lucky download
+7283: make[3] diffconfig buildversion feedsversion
+7319: make[3] -C package/luci-app-lucky/lucky compile
+7436: make[3] -C package/luci-app-lucky/luci-app-lucky compile
+7515:    echo "Error: unsupported package extension: $PACKAGE_EXTENSION (expected apk or ipk)" >&2
+7516:    exit 1
+7526:  echo "Error: no .$PACKAGE_EXTENSION package files found under $OPENWRT_PATH/bin/packages" >&2
+7527:  exit 1
+7538:  echo "Error: third-party source revision file was not generated: $third_party_sources" >&2
+7539:  exit 1
+7542:rm -rf packages feeds.buildinfo version.buildinfo sha256sums profiles.json
+7567:  if-no-files-found: error
+7593:(node:1026626) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+7624:(node:1026639) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+7633:(node:1026660) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+7638:[command]/usr/bin/git version
+7639:git version 2.56.1
+7653:Set output 'version_info'
+7654:Set output 'version_kernel'
+
+########## 3. FULL MANIFEST ##########
+6rd - 13
+apk-openssl - 3.0.5-r3
+autocore - 42
+automount - 10
+base-files - 1~7c3dc56
+bash - 5.3-r5
+blkid - 2.41.5-r1
+block-mount - 2026.05.23~16718b6e-r1
+busybox - 1.37.0-r6
+ca-bundle - 20260816-r2
+cgi-io - 2026.07.21~31cb3c89-r1
+coremark - 2025.05.01~1f483d5b-r1
+coreutils - 9.9-r2
+coreutils-timeout - 9.9-r2
+cpufreq - 1
+curl - 8.23.0-r1
+default-settings - 29
+default-settings-chn - 29
+dnsmasq-full - 2.93-r2
+dropbear - 2025.89-r3
+e2fsprogs - 1.47.3-r1
+ethtool - 6.15-r1
+f2fs-tools - 1.16.0-r4
+f2fsck - 1.16.0-r4
+fdisk - 2.41.5-r1
+firewall4 - 2025.03.17~b6e51575-r2
+fstools - 2026.05.23~16718b6e-r1
+fstrim - 2.41.5-r1
+fwtool - 2025.10.03~04cd252e-r1
+gecoosac - 2.2.20251015-r5
+getrandom - 2025.10.30~6f78fa49-r1
+hdparm - 9.65-r2
+htop - 3.5.3-r1
+ip-full - 6.18.0-r2
+iperf3 - 3.22-r1
+jansson4 - 2.14.1-r1
+jshn - 2026.11.02~ff13b89e-r1
+jsonfilter - 2026.03.16~b9034210-r1
+kernel - 6.12.118~331e64cb090c1c2a0b502e8992d1334c-r1
+kmod-bonding - 6.12.118-r1
+kmod-crypto-acompress - 6.12.118-r1
+kmod-crypto-aead - 6.12.118-r1
+kmod-crypto-arc4 - 6.12.118-r1
+kmod-crypto-crc32 - 6.12.118-r1
+kmod-crypto-crc32c - 6.12.118-r1
+kmod-crypto-ecb - 6.12.118-r1
+kmod-crypto-hash - 6.12.118-r1
+kmod-crypto-hmac - 6.12.118-r1
+kmod-crypto-kpp - 6.12.118-r1
+kmod-crypto-lib-chacha20 - 6.12.118-r1
+kmod-crypto-lib-chacha20poly1305 - 6.12.118-r1
+kmod-crypto-lib-curve25519 - 6.12.118-r1
+kmod-crypto-lib-poly1305 - 6.12.118-r1
+kmod-crypto-manager - 6.12.118-r1
+kmod-crypto-null - 6.12.118-r1
+kmod-crypto-rng - 6.12.118-r1
+kmod-crypto-sha1 - 6.12.118-r1
+kmod-crypto-sha3 - 6.12.118-r1
+kmod-crypto-sha512 - 6.12.118-r1
+kmod-crypto-user - 6.12.118-r1
+kmod-dsa - 6.12.118-r1
+kmod-dsa-qca8k - 6.12.118-r1
+kmod-fs-exfat - 6.12.118-r1
+kmod-fs-ext4 - 6.12.118-r1
+kmod-fs-f2fs - 6.12.118-r1
+kmod-fs-ntfs3 - 6.12.118-r1
+kmod-fs-vfat - 6.12.118-r1
+kmod-gpio-button-hotplug - 6.12.118-r5
+kmod-gre - 6.12.118-r1
+kmod-gre6 - 6.12.118-r1
+kmod-hwmon-core - 6.12.118-r1
+kmod-i2c-core - 6.12.118-r1
+kmod-ifb - 6.12.118-r1
+kmod-inet-diag - 6.12.118-r1
+kmod-ip6-tunnel - 6.12.118-r1
+kmod-iptunnel - 6.12.118-r1
+kmod-iptunnel4 - 6.12.118-r1
+kmod-iptunnel6 - 6.12.118-r1
+kmod-l2tp - 6.12.118-r1
+kmod-leds-gpio - 6.12.118-r1
+kmod-leds-pwm - 6.12.118-r1
+kmod-lib-crc-ccitt - 6.12.118-r1
+kmod-lib-crc-itu-t - 6.12.118-r1
+kmod-lib-crc16 - 6.12.118-r1
+kmod-lib-crc32c - 6.12.118-r1
+kmod-lib-lz4 - 6.12.118-r1
+kmod-lib-lz4-decompress - 6.12.118-r1
+kmod-lib-lzo - 6.12.118-r1
+kmod-libphy - 6.12.118-r1
+kmod-macvlan - 6.12.118-r1
+kmod-mdio-devres - 6.12.118-r1
+kmod-mppe - 6.12.118-r1
+kmod-nat46 - 6.12.118.2025.11.04~adb2f72e-r1
+kmod-net-selftests - 6.12.118-r1
+kmod-nf-conntrack - 6.12.118-r1
+kmod-nf-conntrack-netlink - 6.12.118-r1
+kmod-nf-flow - 6.12.118-r1
+kmod-nf-log - 6.12.118-r1
+kmod-nf-log6 - 6.12.118-r1
+kmod-nf-nat - 6.12.118-r1
+kmod-nf-nathelper - 6.12.118-r1
+kmod-nf-reject - 6.12.118-r1
+kmod-nf-reject6 - 6.12.118-r1
+kmod-nf-tproxy - 6.12.118-r1
+kmod-nfnetlink - 6.12.118-r1
+kmod-nft-core - 6.12.118-r1
+kmod-nft-fib - 6.12.118-r1
+kmod-nft-fullcone - 6.12.118.2023.05.17~07d93b62-r3
+kmod-nft-nat - 6.12.118-r1
+kmod-nft-offload - 6.12.118-r1
+kmod-nft-tproxy - 6.12.118-r1
+kmod-nls-base - 6.12.118-r1
+kmod-nls-cp437 - 6.12.118-r1
+kmod-nls-iso8859-1 - 6.12.118-r1
+kmod-nls-utf8 - 6.12.118-r1
+kmod-nss-ifb - 6.12.118-r1
+kmod-phy-aquantia - 6.12.118-r1
+kmod-phy-qca83xx - 6.12.118-r1
+kmod-phylib-qcom - 6.12.118-r1
+kmod-phylink - 6.12.118-r1
+kmod-ppp - 6.12.118-r1
+kmod-pppoe - 6.12.118-r1
+kmod-pppox - 6.12.118-r1
+kmod-pptp - 6.12.118-r1
+kmod-qca-nss-crypto - 6.12.118.12.5.2024.09.16~60e27b9-r1
+kmod-qca-nss-dp - 6.12.118.2025.11.24~19c51af0-r1
+kmod-qca-nss-drv - 6.12.118.11.4.0.5.2021.09.13~53e5863-r17
+kmod-qca-nss-drv-bridge-mgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-eogremgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-gre - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-igs - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-l2tpv2 - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-lag-mgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-map-t - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-match - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-mirror - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-netlink - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-pppoe - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-pptp - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-qdisc - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-tun6rd - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-tunipip6 - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-vlan-mgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-vxlanmgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-ecm - 6.12.118.12.5.2024.11.06~30fbfa4-r8
+kmod-qca-ssdk - 6.12.118.2026.06.04~bb4f3f0b-r1
+kmod-regmap-core - 6.12.118-r1
+kmod-sched-core - 6.12.118-r1
+kmod-scsi-core - 6.12.118-r1
+kmod-sit - 6.12.118-r1
+kmod-slhc - 6.12.118-r1
+kmod-tun - 6.12.118-r1
+kmod-udptunnel4 - 6.12.118-r1
+kmod-udptunnel6 - 6.12.118-r1
+kmod-usb-common - 6.12.118-r1
+kmod-usb-core - 6.12.118-r1
+kmod-usb-dwc3 - 6.12.118-r1
+kmod-usb-dwc3-qcom - 6.12.118-r1
+kmod-usb-roles - 6.12.118-r1
+kmod-usb-storage - 6.12.118-r1
+kmod-usb-storage-extras - 6.12.118-r1
+kmod-usb-storage-uas - 6.12.118-r1
+kmod-usb-xhci-hcd - 6.12.118-r1
+kmod-usb3 - 6.12.118-r1
+kmod-vxlan - 6.12.118-r1
+kmod-wireguard - 6.12.118-r1
+kmod-zram - 6.12.118-r1
+libatomic1 - 14.3.0-r5
+libblkid1 - 2.41.5-r1
+libblobmsg-json20260213 - 2026.11.02~ff13b89e-r1
+libbpf1 - 1.6.2-r1
+libc - 1.2.5-r5
+libcap - 2.69-r1
+libcap-ng - 0.8.4-r2
+libcomerr0 - 1.47.3-r1
+libcurl4 - 8.23.0-r1
+libe2p2 - 1.47.3-r1
+libelf1 - 0.192-r1
+libevdev - 1.13.4-r1
+libext2fs2 - 1.47.3-r1
+libf2fs6 - 1.16.0-r4
+libfdisk1 - 2.41.5-r1
+libgcc1 - 14.3.0-r5
+libgmp10 - 6.3.0-r2
+libiperf3 - 3.22-r1
+libiwinfo-data - 2026.05.26~66bdd1a0-r1
+libiwinfo20230701 - 2026.05.26~66bdd1a0-r1
+libjson-c5 - 0.18-r1
+libjson-script20260213 - 2026.11.02~ff13b89e-r1
+liblua5.1.5 - 5.1.5-r11
+liblucihttp-lua - 2023.03.15~9b5b683f-r1
+liblucihttp-ucode - 2023.03.15~9b5b683f-r1
+liblucihttp0 - 2023.03.15~9b5b683f-r1
+libmnl0 - 1.0.5-r1
+libmount1 - 2.41.5-r1
+libncurses6 - 6.4-r3
+libnetfilter-conntrack3 - 1.1.0-r1
+libnettle8 - 3.10.2-r1
+libnfnetlink0 - 1.0.2-r1
+libnftnl11 - 1.3.1-r1
+libnghttp2-14 - 1.70.0-r1
+libnl-tiny1 - 2025.12.02~40493a65-r1
+libopenssl-conf - 3.5.9-r1
+libopenssl3 - 3.5.9-r1
+libpcap1 - 1.10.6-r1
+libpthread - 1.2.5-r5
+libreadline8 - 8.3-r1
+librt - 1.2.5-r5
+libruby3.4 - 3.4.13-r1
+libsmartcols1 - 2.41.5-r1
+libss2 - 1.47.3-r1
+libubox20260213 - 2026.11.02~ff13b89e-r1
+libubus-lua - 2026.06.28~24864e78-r2
+libubus20251202 - 2026.06.28~24864e78-r2
+libuci-lua - 2025.12.02~66127cd7-r1
+libuci20250120 - 2025.12.02~66127cd7-r1
+libuclient20201210 - 2026.06.07~daad21fa-r1
+libucode20230711 - 2026.07.09~b885dd0f-r3
+libudebug - 2026.01.16~875e1a7a
+libudev-zero - 1.0.4-r1
+libusb-1.0-0 - 1.0.29-r1
+libustream-openssl20201210 - 2026.03.01~99f1c0db-r1
+libuuid1 - 2.41.5-r1
+libuv1 - 1.48.0-r1
+libwebsockets-full - 4.4.1-r1
+libyaml - 0.2.5-r2
+logd - 2025.10.30~6f78fa49-r1
+losetup - 2.41.5-r1
+lsblk - 2.41.5-r1
+lua - 5.1.5-r11
+luci - 26.328.11195~289da3f
+luci-app-aurora-config - 1.2.5-r20260920
+luci-app-cpufreq - 26.328.11195~289da3f
+luci-app-firewall - 26.328.11195~289da3f
+luci-app-gecoosac - 2.2-r5
+luci-app-lucky - 3.0.0-r31
+luci-app-nlbwmon - 26.328.11195~289da3f
+luci-app-openclash - 0.48.002
+luci-app-package-manager - 26.328.11195~289da3f
+luci-app-ttyd - 26.328.11195~289da3f
+luci-app-upnp - 26.328.11195~289da3f
+luci-app-vlmcsd - 26.328.11195~289da3f
+luci-base - 26.328.11195~289da3f
+luci-compat - 26.328.11195~289da3f
+luci-i18n-aurora-config-zh-cn - 26.262.61284~a5299ce
+luci-i18n-base-zh-cn - 26.328.11195~289da3f
+luci-i18n-cpufreq-zh-cn - 26.328.11195~289da3f
+luci-i18n-firewall-zh-cn - 26.328.11195~289da3f
+luci-i18n-gecoosac-zh-cn - 26.256.11253~2c40673
+luci-i18n-lucky-zh-cn - 26.308.05975~b07f65c
+luci-i18n-nlbwmon-zh-cn - 26.328.11195~289da3f
+luci-i18n-package-manager-zh-cn - 26.328.11195~289da3f
+luci-i18n-ttyd-zh-cn - 26.328.11195~289da3f
+luci-i18n-upnp-zh-cn - 26.328.11195~289da3f
+luci-i18n-vlmcsd-zh-cn - 26.328.11195~289da3f
+luci-lib-base - 26.328.11195~289da3f
+luci-lib-chartjs - 26.328.11195~289da3f
+luci-lib-ip - 26.328.11195~289da3f
+luci-lib-jsonc - 26.328.11195~289da3f
+luci-lib-nixio - 26.328.11195~289da3f
+luci-lib-uqr - 26.328.11195~289da3f
+luci-light - 26.328.11195~289da3f
+luci-lua-runtime - 26.328.11195~289da3f
+luci-mod-admin-full - 26.328.11195~289da3f
+luci-mod-network - 26.328.11195~289da3f
+luci-mod-status - 26.328.11195~289da3f
+luci-mod-system - 26.328.11195~289da3f
+luci-proto-ipv6 - 26.328.11195~289da3f
+luci-proto-ppp - 26.328.11195~289da3f
+luci-proto-wireguard - 26.328.11195~289da3f
+luci-theme-aurora - 1.4.3-r20261104
+luci-theme-bootstrap - 26.328.11195~289da3f
+lucky - 3.8.1-r1
+miniupnpd-nftables - 2.3.11-r1
+mkf2fs - 1.16.0-r4
+mtd - 27
+nano-full - 9.3-r1
+netifd - 2026.02.26~cbb83a18-r2
+nftables-json - 1.1.6-r2
+nlbwmon - 2025.06.02~29236be6-r1
+nss-eip-firmware - 2.5.7-r1
+nss-firmware - 2025.05.01-r1
+nss-firmware-ipq60xx - 2025.05.01-r1
+ntfs3-mount - 10
+odhcp6c - 2026.06.27~10a52220-r3
+odhcpd-ipv6only - 2026.06.29~5d7be43f-r1
+openssh-sftp-server - 10.6_p2-r1
+openssl-util - 3.5.9-r1
+openwrt-keyring - 2025.12.11~14e1f88b-r1
+ppp - 2.5.2-r4
+ppp-mod-pppoe - 2.5.2-r4
+procd - 2026.03.13~58eb263d-r1
+procd-seccomp - 2026.03.13~58eb263d-r1
+procd-ujail - 2026.03.13~58eb263d-r1
+resolveip - 2
+rpcd - 2026.10.04~d99f703e-r1
+rpcd-mod-file - 2026.10.04~d99f703e-r1
+rpcd-mod-iwinfo - 2026.10.04~d99f703e-r1
+rpcd-mod-luci - 20240305-r1
+rpcd-mod-rrdns - 20170710
+rpcd-mod-ucode - 2026.10.04~d99f703e-r1
+ruby - 3.4.13-r1
+ruby-bigdecimal - 3.4.13-r1
+ruby-date - 3.4.13-r1
+ruby-digest - 3.4.13-r1
+ruby-enc - 3.4.13-r1
+ruby-pstore - 3.4.13-r1
+ruby-psych - 3.4.13-r1
+ruby-stringio - 3.4.13-r1
+ruby-yaml - 3.4.13-r1
+shellsync - 0.2-r2
+tcpdump - 4.99.6-r1
+terminfo - 6.4-r3
+ttyd - 1.7.7-r1
+ubi-utils - 2.3.0-r1
+uboot-envtools - 2025.10-r2
+ubox - 2025.10.30~6f78fa49-r1
+ubus - 2026.06.28~24864e78-r2
+ubusd - 2026.06.28~24864e78-r2
+uci - 2025.12.02~66127cd7-r1
+uclient-fetch - 2026.06.07~daad21fa-r1
+ucode - 2026.07.09~b885dd0f-r3
+ucode-mod-fs - 2026.07.09~b885dd0f-r3
+ucode-mod-html - 1
+ucode-mod-log - 2026.07.09~b885dd0f-r3
+ucode-mod-lua - 1
+ucode-mod-math - 2026.07.09~b885dd0f-r3
+ucode-mod-ubus - 2026.07.09~b885dd0f-r3
+ucode-mod-uci - 2026.07.09~b885dd0f-r3
+ucode-mod-uloop - 2026.07.09~b885dd0f-r3
+uhttpd - 2026.11.05~93b05e0b-r1
+uhttpd-mod-ubus - 2026.11.05~93b05e0b-r1
+unzip - 6.0-r9
+urandom-seed - 3
+urngd - 2025.10.03~f17e33d9-r1
+usbids - 0.407-r1
+usbutils - 019-r1
+usign - 2025.10.03~c4c72b1b-r1
+vlmcsd - 2020.03.30~e5990804-r8
+wireguard-tools - 1.0.20260223-r1
+zlib - 1.3.1-r1
+zoneinfo-asia - 2026f-r1
+zoneinfo-core - 2026f-r1
+zram-swap - 32
+
+########## 4. CONFIG.BUILDINFO ##########
+CONFIG_TARGET_qualcommax=y
+CONFIG_TARGET_qualcommax_ipq60xx=y
+CONFIG_TARGET_MULTI_PROFILE=y
+CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_zn_m2=y
+CONFIG_TARGET_DEVICE_PACKAGES_qualcommax_ipq60xx_DEVICE_zn_m2="-ipq-wifi-zn_m2 -kmod-ath11k -kmod-ath11k-ahb -kmod-ath11k-pci -ath11k-firmware-ipq6018 -ath11k-firmware-qcn9074 -hostapd-common -wpad-openssl -kmod-qca-nss-drv-wifi-meshmgr"
+CONFIG_DEVEL=y
+CONFIG_TARGET_PER_DEVICE_ROOTFS=y
+CONFIG_CCACHE=y
+CONFIG_COREMARK_ENABLE_MULTITHREADING=y
+CONFIG_COREMARK_NUMBER_OF_THREADS=16
+CONFIG_COREMARK_OPTIMIZE_O3=y
+# CONFIG_FEED_video is not set
+CONFIG_HTOP_LMSENSORS=y
+CONFIG_KERNEL_ZRAM_BACKEND_LZ4=y
+CONFIG_KERNEL_ZRAM_BACKEND_LZO=y
+CONFIG_KERNEL_ZRAM_DEF_COMP_LZ4=y
+CONFIG_LIBCURL_COOKIES=y
+CONFIG_LIBCURL_CRYPTO_AUTH=y
+CONFIG_LIBCURL_FILE=y
+CONFIG_LIBCURL_FTP=y
+CONFIG_LIBCURL_HTTP=y
+CONFIG_LIBCURL_HTTP2=y
+CONFIG_LIBCURL_HTTP_AUTH=y
+CONFIG_LIBCURL_OPENSSL=y
+CONFIG_LIBCURL_PROXY=y
+CONFIG_LIBCURL_TFTP=y
+CONFIG_LIBCURL_THREADED_RESOLVER=y
+CONFIG_LIBCURL_UNIX_SOCKETS=y
+CONFIG_LIBCURL_ZLIB=y
+CONFIG_PACKAGE_ath11k-firmware-ipq6018=m
+CONFIG_PACKAGE_bash=y
+CONFIG_PACKAGE_blkid=y
+CONFIG_PACKAGE_coremark=y
+CONFIG_PACKAGE_coreutils=y
+CONFIG_PACKAGE_coreutils-timeout=y
+CONFIG_PACKAGE_curl=y
+CONFIG_PACKAGE_fdisk=y
+CONFIG_PACKAGE_fstrim=y
+CONFIG_PACKAGE_gecoosac=y
+CONFIG_PACKAGE_hdparm=y
+CONFIG_PACKAGE_hostapd-common=m
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_ip-full=y
+CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_iw=m
+CONFIG_PACKAGE_kmod-ath=m
+CONFIG_PACKAGE_kmod-ath11k=m
+CONFIG_PACKAGE_kmod-ath11k-ahb=m
+CONFIG_PACKAGE_kmod-ath11k-pci=m
+CONFIG_PACKAGE_kmod-cfg80211=m
+CONFIG_PACKAGE_kmod-crypto-acompress=y
+CONFIG_PACKAGE_kmod-crypto-ccm=m
+CONFIG_PACKAGE_kmod-crypto-cmac=m
+CONFIG_PACKAGE_kmod-crypto-ctr=m
+CONFIG_PACKAGE_kmod-crypto-gcm=m
+CONFIG_PACKAGE_kmod-crypto-geniv=m
+CONFIG_PACKAGE_kmod-crypto-gf128=m
+CONFIG_PACKAGE_kmod-crypto-ghash=m
+CONFIG_PACKAGE_kmod-crypto-kpp=y
+CONFIG_PACKAGE_kmod-crypto-lib-chacha20=y
+CONFIG_PACKAGE_kmod-crypto-lib-chacha20poly1305=y
+CONFIG_PACKAGE_kmod-crypto-lib-curve25519=y
+CONFIG_PACKAGE_kmod-crypto-lib-poly1305=y
+CONFIG_PACKAGE_kmod-crypto-michael-mic=m
+CONFIG_PACKAGE_kmod-crypto-seqiv=m
+CONFIG_PACKAGE_kmod-inet-diag=y
+CONFIG_PACKAGE_kmod-lib-lz4=y
+CONFIG_PACKAGE_kmod-lib-lz4-decompress=y
+CONFIG_PACKAGE_kmod-lib-lzo=y
+CONFIG_PACKAGE_kmod-mac80211=m
+CONFIG_PACKAGE_kmod-mhi-bus=m
+CONFIG_PACKAGE_kmod-qca-nss-drv-wifi-meshmgr=m
+CONFIG_PACKAGE_kmod-qcom-qmi-helpers=m
+CONFIG_PACKAGE_kmod-qrtr=m
+CONFIG_PACKAGE_kmod-qrtr-mhi=m
+CONFIG_PACKAGE_kmod-qrtr-smd=m
+CONFIG_PACKAGE_kmod-thermal=m
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_kmod-zram=y
+CONFIG_PACKAGE_libatomic=y
+CONFIG_PACKAGE_libbpf=y
+CONFIG_PACKAGE_libcap=y
+CONFIG_PACKAGE_libcap-ng=y
+CONFIG_PACKAGE_libcurl=y
+CONFIG_PACKAGE_libelf=y
+CONFIG_PACKAGE_libevdev=y
+CONFIG_PACKAGE_libfdisk=y
+CONFIG_PACKAGE_libiperf3=y
+CONFIG_PACKAGE_liblua=y
+CONFIG_PACKAGE_liblucihttp-lua=y
+CONFIG_PACKAGE_libmount=y
+CONFIG_PACKAGE_libncurses=y
+CONFIG_PACKAGE_libnghttp2=y
+CONFIG_PACKAGE_libopenssl-legacy=m
+CONFIG_PACKAGE_libpcap=y
+CONFIG_PACKAGE_libreadline=y
+CONFIG_PACKAGE_libruby=y
+CONFIG_PACKAGE_libubus-lua=y
+CONFIG_PACKAGE_libuci-lua=y
+CONFIG_PACKAGE_libudev-zero=y
+CONFIG_PACKAGE_libusb-1.0=y
+CONFIG_PACKAGE_libuv=y
+CONFIG_PACKAGE_libwebsockets-full=y
+CONFIG_PACKAGE_libyaml=y
+CONFIG_PACKAGE_lsblk=y
+CONFIG_PACKAGE_lua=y
+CONFIG_PACKAGE_luci-app-aurora-config=y
+CONFIG_PACKAGE_luci-app-gecoosac=y
+CONFIG_PACKAGE_luci-app-lucky=y
+CONFIG_PACKAGE_luci-app-nlbwmon=y
+CONFIG_PACKAGE_luci-app-openclash=y
+CONFIG_PACKAGE_luci-app-ttyd=y
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_luci-app-vlmcsd=y
+CONFIG_PACKAGE_luci-compat=y
+CONFIG_PACKAGE_luci-i18n-aurora-config-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-gecoosac-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-cn=y
+CONFIG_PACKAGE_luci-lib-base=y
+CONFIG_PACKAGE_luci-lib-chartjs=y
+CONFIG_PACKAGE_luci-lib-ip=y
+CONFIG_PACKAGE_luci-lib-jsonc=y
+CONFIG_PACKAGE_luci-lib-nixio=y
+CONFIG_PACKAGE_luci-lua-runtime=y
+CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_luci-theme-aurora=y
+CONFIG_PACKAGE_lucky=y
+CONFIG_PACKAGE_miniupnpd-nftables=y
+CONFIG_PACKAGE_nano-full=y
+CONFIG_PACKAGE_nlbwmon=y
+CONFIG_PACKAGE_openssh-sftp-server=y
+CONFIG_PACKAGE_openssl-util=y
+CONFIG_PACKAGE_resolveip=y
+CONFIG_PACKAGE_ruby=y
+CONFIG_PACKAGE_ruby-bigdecimal=y
+CONFIG_PACKAGE_ruby-date=y
+CONFIG_PACKAGE_ruby-digest=y
+CONFIG_PACKAGE_ruby-enc=y
+CONFIG_PACKAGE_ruby-pstore=y
+CONFIG_PACKAGE_ruby-psych=y
+CONFIG_PACKAGE_ruby-stringio=y
+CONFIG_PACKAGE_ruby-yaml=y
+CONFIG_PACKAGE_tcpdump=y
+CONFIG_PACKAGE_terminfo=y
+CONFIG_PACKAGE_ttyd=y
+CONFIG_PACKAGE_ucode-mod-digest=m
+CONFIG_PACKAGE_ucode-mod-lua=y
+CONFIG_PACKAGE_ucode-mod-nl80211=m
+CONFIG_PACKAGE_ucode-mod-rtnl=m
+CONFIG_PACKAGE_unzip=y
+CONFIG_PACKAGE_usbids=y
+CONFIG_PACKAGE_usbutils=y
+CONFIG_PACKAGE_vlmcsd=y
+CONFIG_PACKAGE_wifi-scripts=m
+CONFIG_PACKAGE_wireguard-tools=y
+CONFIG_PACKAGE_wireless-regdb=m
+CONFIG_PACKAGE_wpad-openssl=m
+CONFIG_PACKAGE_zoneinfo-asia=y
+CONFIG_PACKAGE_zoneinfo-core=y
+CONFIG_PACKAGE_zram-swap=y
+# CONFIG_TARGET_ROOTFS_INITRAMFS is not set
+# CONFIG_RUBY_ENABLE_YJIT is not set
+
+########## 5. THIRD-PARTY SOURCES ##########
+Repository	Branch	Commit
+https://github.com/laipeng668/packages	master	5ddd2c318659c085100ced945b7e96efcdd892ed
+https://github.com/immortalwrt/packages	master	7a34fbb3596b47fd6d6438263f2d3d578c8f5c7c
+https://github.com/immortalwrt/luci	master	6839c87b4da0e8274ab6c0948e688c26447c1547
+https://github.com/eamonxg/luci-theme-aurora	master	298dbcc74ddf820923a51285fb0826d429e5d7ca
+https://github.com/eamonxg/luci-app-aurora-config	master	a5299ce0144859f47683ec3bc40805bf616f534f
+https://github.com/gdy666/luci-app-lucky	main	b07f65c28bb5fa3da1fea4b8af5ce24a1488e79a
+https://github.com/laipeng668/luci-app-gecoosac	main	2c406733bac34d1ee554aa103f6a76c1b535e0a6
+https://github.com/vernesong/OpenClash	master	e553e82e01c697aefbe1555261a503f425e00ccd
+
+########## 6. .config KEY LINES ##########
+41:CONFIG_TARGET_qualcommax=y
+56:CONFIG_TARGET_qualcommax_ipq60xx=y
+58:CONFIG_TARGET_MULTI_PROFILE=y
+94:CONFIG_TARGET_PER_DEVICE_ROOTFS=y
+124:CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_zn_m2=y
+125:CONFIG_TARGET_DEVICE_PACKAGES_qualcommax_ipq60xx_DEVICE_zn_m2="-ipq-wifi-zn_m2 -kmod-ath11k -kmod-ath11k-ahb -kmod-ath11k-pci -ath11k-firmware-ipq6018 -ath11k-firmware-qcn9074 -hostapd-common -wpad-openssl -kmod-qca-nss-drv-wifi-meshmgr"
+130:CONFIG_TARGET_BOARD="qualcommax"
+131:CONFIG_TARGET_SUBTARGET="ipq60xx"
+132:CONFIG_TARGET_ARCH_PACKAGES="aarch64_cortex-a53"
+326:CONFIG_TARGET_ROOTFS_SQUASHFS=y
+327:CONFIG_TARGET_SQUASHFS_BLOCK_SIZE=256
+328:CONFIG_TARGET_SQUASHFS_BLOCK_READERS=4
+329:CONFIG_TARGET_SQUASHFS_SMALL_READERS=4
+330:CONFIG_TARGET_UBIFS_FREE_SPACE_FIXUP=y
+331:CONFIG_TARGET_UBIFS_JOURNAL_SIZE=""
+584:CONFIG_TARGET_ROOTFS_DIR=""
+595:CONFIG_TARGET_OPTIMIZATION="-Os -pipe -mcpu=cortex-a53"
+616:CONFIG_TARGET_SUFFIX="musl"
+625:CONFIG_TARGET_PREINIT_SUPPRESS_STDERR=y
+627:CONFIG_TARGET_PREINIT_TIMEOUT=4
+630:CONFIG_TARGET_PREINIT_IFNAME=""
+631:CONFIG_TARGET_PREINIT_IP="192.168.1.1"
+632:CONFIG_TARGET_PREINIT_NETMASK="255.255.255.0"
+633:CONFIG_TARGET_PREINIT_BROADCAST="192.168.1.255"
+635:CONFIG_TARGET_INIT_PATH="/usr/sbin:/usr/bin:/sbin:/bin"
+636:CONFIG_TARGET_INIT_ENV=""
+637:CONFIG_TARGET_INIT_CMD="/sbin/init"
+638:CONFIG_TARGET_INIT_SUPPRESS_STDERR=y
+2258:# CONFIG_PACKAGE_ath11k-firmware-ipq5018 is not set
+2259:# CONFIG_PACKAGE_ath11k-firmware-ipq5018-qcn6122 is not set
+2260:CONFIG_PACKAGE_ath11k-firmware-ipq6018=m
+2261:# CONFIG_PACKAGE_ath11k-firmware-ipq8074 is not set
+2262:# CONFIG_PACKAGE_ath11k-firmware-qca2066 is not set
+2263:# CONFIG_PACKAGE_ath11k-firmware-qca6390 is not set
+2264:# CONFIG_PACKAGE_ath11k-firmware-qcn9074 is not set
+2265:# CONFIG_PACKAGE_ath11k-firmware-wcn6750 is not set
+2266:# CONFIG_PACKAGE_ath11k-firmware-wcn6855 is not set
+2456:CONFIG_PACKAGE_wireless-regdb=m
+2537:# CONFIG_PACKAGE_kmod-ath3k is not set
+3411:CONFIG_PACKAGE_kmod-usb-core=y
+3414:CONFIG_PACKAGE_kmod-usb-dwc3=y
+3415:CONFIG_PACKAGE_kmod-usb-dwc3-qcom=y
+3453:CONFIG_PACKAGE_kmod-usb-roles=y
+3478:CONFIG_PACKAGE_kmod-usb-storage=y
+3479:CONFIG_PACKAGE_kmod-usb-storage-extras=y
+3480:CONFIG_PACKAGE_kmod-usb-storage-uas=y
+3484:CONFIG_PACKAGE_kmod-usb-xhci-hcd=y
+3489:CONFIG_PACKAGE_kmod-usb3=y
+3547:CONFIG_PACKAGE_kmod-ath=m
+3551:# CONFIG_PACKAGE_kmod-ath10k is not set
+3552:# CONFIG_PACKAGE_kmod-ath10k-ct is not set
+3553:# CONFIG_PACKAGE_kmod-ath10k-ct-smallbuffers is not set
+3554:# CONFIG_PACKAGE_kmod-ath10k-sdio is not set
+3555:# CONFIG_PACKAGE_kmod-ath10k-smallbuffers is not set
+3556:CONFIG_PACKAGE_kmod-ath11k=m
+3565:CONFIG_PACKAGE_kmod-ath11k-ahb=m
+3566:CONFIG_PACKAGE_kmod-ath11k-pci=m
+3567:# CONFIG_PACKAGE_kmod-ath12k is not set
+3568:# CONFIG_PACKAGE_kmod-ath5k is not set
+3569:# CONFIG_PACKAGE_kmod-ath6kl-sdio is not set
+3570:# CONFIG_PACKAGE_kmod-ath6kl-usb is not set
+3571:# CONFIG_PACKAGE_kmod-ath9k is not set
+3572:# CONFIG_PACKAGE_kmod-ath9k-htc is not set
+3669:CONFIG_PACKAGE_kmod-usb-common=y
+4261:CONFIG_PACKAGE_ruby=y
+4271:CONFIG_PACKAGE_ruby-bigdecimal=y
+4277:CONFIG_PACKAGE_ruby-date=y
+4282:CONFIG_PACKAGE_ruby-digest=y
+4285:CONFIG_PACKAGE_ruby-enc=y
+4332:CONFIG_PACKAGE_ruby-pstore=y
+4333:CONFIG_PACKAGE_ruby-psych=y
+4358:CONFIG_PACKAGE_ruby-stringio=y
+4373:CONFIG_PACKAGE_ruby-yaml=y
+5761:CONFIG_PACKAGE_luci-app-aurora-config=y
+5800:CONFIG_PACKAGE_luci-app-gecoosac=y
+5815:CONFIG_PACKAGE_luci-app-lucky=y
+5830:CONFIG_PACKAGE_luci-app-nlbwmon=y
+5839:CONFIG_PACKAGE_luci-app-openclash=y
+5911:CONFIG_PACKAGE_luci-app-ttyd=y
+5917:CONFIG_PACKAGE_luci-app-upnp=y
+5941:CONFIG_PACKAGE_luci-theme-aurora=y
+5942:CONFIG_PACKAGE_luci-theme-bootstrap=y
+6014:CONFIG_PACKAGE_luci-i18n-aurora-config-zh-cn=y
+6056:CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
+6058:CONFIG_PACKAGE_luci-i18n-cpufreq-zh-cn=y
+6097:CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
+6099:CONFIG_PACKAGE_luci-i18n-gecoosac-zh-cn=y
+6101:CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
+6138:CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
+6176:CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
+6213:CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
+6251:CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
+6253:CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-cn=y
+7128:# CONFIG_PACKAGE_hostapd is not set
+7129:# CONFIG_PACKAGE_hostapd-basic is not set
+7130:# CONFIG_PACKAGE_hostapd-basic-mbedtls is not set
+7131:# CONFIG_PACKAGE_hostapd-basic-openssl is not set
+7132:# CONFIG_PACKAGE_hostapd-basic-wolfssl is not set
+7133:CONFIG_PACKAGE_hostapd-common=m
+7134:# CONFIG_PACKAGE_hostapd-mbedtls is not set
+7135:# CONFIG_PACKAGE_hostapd-mini is not set
+7136:# CONFIG_PACKAGE_hostapd-openssl is not set
+7137:# CONFIG_PACKAGE_hostapd-utils is not set
+7138:# CONFIG_PACKAGE_hostapd-wolfssl is not set
+7161:# CONFIG_PACKAGE_wpad is not set
+7162:# CONFIG_PACKAGE_wpad-basic is not set
+7163:# CONFIG_PACKAGE_wpad-basic-mbedtls is not set
+7164:# CONFIG_PACKAGE_wpad-basic-openssl is not set
+7165:# CONFIG_PACKAGE_wpad-basic-wolfssl is not set
+7166:# CONFIG_PACKAGE_wpad-mbedtls is not set
+7167:# CONFIG_PACKAGE_wpad-mesh-mbedtls is not set
+7168:# CONFIG_PACKAGE_wpad-mesh-openssl is not set
+7169:# CONFIG_PACKAGE_wpad-mesh-wolfssl is not set
+7170:# CONFIG_PACKAGE_wpad-mini is not set
+7171:CONFIG_PACKAGE_wpad-openssl=m
+7172:# CONFIG_PACKAGE_wpad-wolfssl is not set
+7317:CONFIG_PACKAGE_lucky=y
+8420:CONFIG_PACKAGE_usbids=y
+8421:CONFIG_PACKAGE_usbutils=y
+--- total .config lines: 8550 ---
+
+########## 7. MANIFEST: WIFI / i18n / LUCKY / OPENCLASH AUDIT ##########
+[wifi-related packages in manifest]
+kmod-nf-nathelper - 6.12.118-r1
+ucode-mod-math - 2026.07.09~b885dd0f-r3
+[luci-i18n zh_Hans packages]
+luci-i18n-aurora-config-zh-cn - 26.262.61284~a5299ce
+luci-i18n-base-zh-cn - 26.328.11195~289da3f
+luci-i18n-cpufreq-zh-cn - 26.328.11195~289da3f
+luci-i18n-firewall-zh-cn - 26.328.11195~289da3f
+luci-i18n-gecoosac-zh-cn - 26.256.11253~2c40673
+luci-i18n-lucky-zh-cn - 26.308.05975~b07f65c
+luci-i18n-nlbwmon-zh-cn - 26.328.11195~289da3f
+luci-i18n-package-manager-zh-cn - 26.328.11195~289da3f
+luci-i18n-ttyd-zh-cn - 26.328.11195~289da3f
+luci-i18n-upnp-zh-cn - 26.328.11195~289da3f
+luci-i18n-vlmcsd-zh-cn - 26.328.11195~289da3f
+[lucky / openclash / aurora / gecoosac]
+gecoosac - 2.2.20251015-r5
+luci-app-aurora-config - 1.2.5-r20260920
+luci-app-gecoosac - 2.2-r5
+luci-app-lucky - 3.0.0-r31
+luci-app-openclash - 0.48.002
+luci-i18n-aurora-config-zh-cn - 26.262.61284~a5299ce
+luci-i18n-gecoosac-zh-cn - 26.256.11253~2c40673
+luci-i18n-lucky-zh-cn - 26.308.05975~b07f65c
+luci-theme-aurora - 1.4.3-r20261104
+lucky - 3.8.1-r1
+[kernel / nss / usb]
+apk-openssl - 3.0.5-r3
+jansson4 - 2.14.1-r1
+kernel - 6.12.118~331e64cb090c1c2a0b502e8992d1334c-r1
+kmod-nss-ifb - 6.12.118-r1
+kmod-qca-nss-crypto - 6.12.118.12.5.2024.09.16~60e27b9-r1
+kmod-qca-nss-dp - 6.12.118.2025.11.24~19c51af0-r1
+kmod-qca-nss-drv - 6.12.118.11.4.0.5.2021.09.13~53e5863-r17
+kmod-qca-nss-drv-bridge-mgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-eogremgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-gre - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-igs - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-l2tpv2 - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-lag-mgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-map-t - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-match - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-mirror - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-netlink - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-pppoe - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-pptp - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-qdisc - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-tun6rd - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-tunipip6 - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-vlan-mgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-drv-vxlanmgr - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+kmod-qca-nss-ecm - 6.12.118.12.5.2024.11.06~30fbfa4-r8
+kmod-usb-common - 6.12.118-r1
+kmod-usb-core - 6.12.118-r1
+kmod-usb-dwc3 - 6.12.118-r1
+kmod-usb-dwc3-qcom - 6.12.118-r1
+kmod-usb-roles - 6.12.118-r1
+kmod-usb-storage - 6.12.118-r1
+kmod-usb-storage-extras - 6.12.118-r1
+kmod-usb-storage-uas - 6.12.118-r1
+kmod-usb-xhci-hcd - 6.12.118-r1
+kmod-usb3 - 6.12.118-r1
+libopenssl-conf - 3.5.9-r1
+libopenssl3 - 3.5.9-r1
+libustream-openssl20201210 - 2026.03.01~99f1c0db-r1
+nss-eip-firmware - 2.5.7-r1
+nss-firmware - 2025.05.01-r1
+nss-firmware-ipq60xx - 2025.05.01-r1
+openssh-sftp-server - 10.6_p2-r1
+openssl-util - 3.5.9-r1
+usbutils - 019-r1
+
+########## 8. FIRMWARE FILE IDENTIFICATION ##########
+--- libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin declared_size=51640571 actual_size=51640571
+/tmp/art/libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin: POSIX tar archive (GNU)
+ 73 79 73 75 70 67 72 61 64 65 2d 7a 6e 5f 6d 32
+--- libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi declared_size=53608448 actual_size=53608448
+/tmp/art/libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi: UBI image, version 1
+ 55 42 49 23 01 00 00 00 00 00 00 00 00 00 00 00
+
+########## 9. SYSUPGRADE SQUASHFS ROOT LISTING (best effort) ##########
+--- squashfs total entries: 0
