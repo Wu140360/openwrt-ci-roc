@@ -167,14 +167,14 @@ jobs:
           fi
           echo
           echo "########## 12. DTB EXTRACTION FROM KERNEL / FACTORY UBI ##########"
-          echo 'aW1wb3J0IG9zLCBzdWJwcm9jZXNzLCBnbG9iCm1hZ2ljID0gYidceGQwXHgwZFx4ZmVceGVkJwpmaWxlcyA9IFsnL3RtcC9zeXNleC9zeXN1cGdyYWRlLXpuX20yL2tlcm5lbCddICsgZ2xvYi5nbG9iKCcvdG1wL2FydC8qZmFjdG9yeS51YmknKQpmb3VuZCA9IEZhbHNlCmZvciBmIGluIGZpbGVzOgogICAgaWYgbm90IG9zLnBhdGguZXhpc3RzKGYpOgogICAgICAgIGNvbnRpbnVlCiAgICBkYXRhID0gb3BlbihmLCAncmInKS5yZWFkKCkKICAgIG9mZnMgPSBbXQogICAgcCA9IDAKICAgIHdoaWxlIFRydWU6CiAgICAgICAgaSA9IGRhdGEuZmluZChtYWdpYywgcCkKICAgICAgICBpZiBpIDwgMDoKICAgICAgICAgICAgYnJlYWsKICAgICAgICBvZmZzLmFwcGVuZChpKTsgcCA9IGkgKyA0CiAgICBwcmludChmIntvcy5wYXRoLmJhc2VuYW1lKGYpfSBkdGJfbWFnaWNfb2Zmc2V0cz17b2Zmc1s6MjBdfSBjb3VudD17bGVuKG9mZnMpfSIpCiAgICBmb3IgaSBpbiBvZmZzWzoyMF06CiAgICAgICAgY2FuZCA9ICcvdG1wL2NhbmQuZHRiJwogICAgICAgIG9wZW4oY2FuZCwgJ3diJykud3JpdGUoZGF0YVtpOmkrMjYyMTQ0XSkKICAgICAgICB0cnk6CiAgICAgICAgICAgIHIgPSBzdWJwcm9jZXNzLnJ1bihbJ2R0YycsICctSScsICdkdGInLCAnLU8nLCAnZHRzJywgY2FuZF0sCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjYXB0dXJlX291dHB1dD1UcnVlLCB0ZXh0PVRydWUsIHRpbWVvdXQ9NjApCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgICAgICBwcmludCgnZHRjIGVycm9yJywgZSk7IGNvbnRpbnVlCiAgICAgICAgaWYgci5yZXR1cm5jb2RlID09IDAgYW5kICdxNl9yZWdpb24nIGluIHIuc3Rkb3V0IGFuZCBub3QgZm91bmQ6CiAgICAgICAgICAgIG9wZW4oJy90bXAvYm9hcmQuZHRzJywgJ3cnKS53cml0ZShyLnN0ZG91dCkKICAgICAgICAgICAgcHJpbnQoZiJGT1VORF9EVEIgZmlsZT17b3MucGF0aC5iYXNlbmFtZShmKX0gb2Zmc2V0PXtpfSBkdHNfbGluZXM9e3Iuc3Rkb3V0LmNvdW50KGNocigxMCkpKzF9IikKICAgICAgICAgICAgZm91bmQgPSBUcnVlCg==' | base64 -d > /tmp/dtb_scan.py && python3 /tmp/dtb_scan.py
+          echo 'aW1wb3J0IG9zLCBzdWJwcm9jZXNzLCBnbG9iCm1hZ2ljID0gYidceGQwXHgwZFx4ZmVceGVkJwpmaWxlcyA9IFsnL3RtcC9zeXNleC9zeXN1cGdyYWRlLXpuX20yL2tlcm5lbCddICsgZ2xvYi5nbG9iKCcvdG1wL2FydC8qZmFjdG9yeS51YmknKQpmb3VuZCA9IEZhbHNlCmZvciBmIGluIGZpbGVzOgogICAgaWYgbm90IG9zLnBhdGguZXhpc3RzKGYpOgogICAgICAgIGNvbnRpbnVlCiAgICBkYXRhID0gb3BlbihmLCAncmInKS5yZWFkKCkKICAgIG9mZnMgPSBbXQogICAgcCA9IDAKICAgIHdoaWxlIFRydWU6CiAgICAgICAgaSA9IGRhdGEuZmluZChtYWdpYywgcCkKICAgICAgICBpZiBpIDwgMDoKICAgICAgICAgICAgYnJlYWsKICAgICAgICBvZmZzLmFwcGVuZChpKTsgcCA9IGkgKyA0CiAgICBwcmludChmIntvcy5wYXRoLmJhc2VuYW1lKGYpfSBkdGJfbWFnaWNfb2Zmc2V0cz17b2Zmc1s6MjBdfSBjb3VudD17bGVuKG9mZnMpfSIpCiAgICBmb3IgaSBpbiBvZmZzWzoyMF06CiAgICAgICAgY2FuZCA9ICcvdG1wL2NhbmQuZHRiJwogICAgICAgIG9wZW4oY2FuZCwgJ3diJykud3JpdGUoZGF0YVtpOmkrMjYyMTQ0XSkKICAgICAgICB0cnk6CiAgICAgICAgICAgIHIgPSBzdWJwcm9jZXNzLnJ1bihbJ2R0YycsICctSScsICdkdGInLCAnLU8nLCAnZHRzJywgY2FuZF0sCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjYXB0dXJlX291dHB1dD1UcnVlLCB0ZXh0PVRydWUsIHRpbWVvdXQ9NjApCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgICAgICBwcmludCgnZHRjIGVycm9yJywgZSk7IGNvbnRpbnVlCiAgICAgICAgb3V0ID0gci5zdGRvdXQKICAgICAgICBrZXlzID0gW2sgZm9yIGsgaW4gWyd3aWZpQCcsICdyZXNlcnZlZC1tZW1vcnknLCAnbWVtb3J5QCcsICdpcHE2MDE4JywgJ3E2X3JlZ2lvbicsICdzb2NAJ10gaWYgayBpbiBvdXRdCiAgICAgICAgcHJpbnQoZiIgIG9mZnNldD17aX0gZHRjX3JjPXtyLnJldHVybmNvZGV9IGxpbmVzPXtvdXQuY291bnQoY2hyKDEwKSkrMX0ga2V5cz17a2V5c30iKQogICAgICAgIGlmIHIucmV0dXJuY29kZSA9PSAwIGFuZCAoJ3dpZmlAJyBpbiBvdXQgb3IgJ3Jlc2VydmVkLW1lbW9yeScgaW4gb3V0KSBhbmQgbm90IGZvdW5kOgogICAgICAgICAgICBvcGVuKCcvdG1wL2JvYXJkLmR0cycsICd3Jykud3JpdGUob3V0KQogICAgICAgICAgICBwcmludChmIkZPVU5EX0RUQiBmaWxlPXtvcy5wYXRoLmJhc2VuYW1lKGYpfSBvZmZzZXQ9e2l9IikKICAgICAgICAgICAgZm91bmQgPSBUcnVlCnByaW50KCdmb3VuZD0nLCBmb3VuZCkK' | base64 -d > /tmp/dtb_scan.py && python3 /tmp/dtb_scan.py
           if [ -f /tmp/board.dts ]; then
-            echo "[q6_region node]"
-            grep -n -A6 -B2 'q6_region' /tmp/board.dts | head -40
+            echo "[q6_region / 16MB / 0x1000000 / 4a000000]"
+            grep -n -B3 -A8 -E '0x0*1000000|4a000000|q6_region|reserved-memory' /tmp/board.dts | head -100
             echo "[memory node]"
-            grep -n -A5 -B2 'memory@' /tmp/board.dts | head -30
+            grep -n -A5 -B2 'memory@' /tmp/board.dts | head -40
             echo "[wifi nodes / disabled status]"
-            grep -n -B3 -A8 -iE 'wifi@|wifi \{|status = "disabled"' /tmp/board.dts | head -100
+            grep -n -B3 -A10 -iE 'wifi@|wifi \{|status = "disabled"' /tmp/board.dts | head -120
             echo "[usb nodes]"
             grep -n -B2 -A6 -iE 'usb@|dwc3' /tmp/board.dts | head -60
             echo "[model / compatible]"
@@ -192,6 +192,16 @@ jobs:
           echo "[wifi .ko files in rootfs] $(find /tmp/sq/lib/modules -name '*.ko' 2>/dev/null | grep -ciE 'ath|mac80211|cfg80211')"
           echo "[lucky startup script]"
           head -40 /tmp/sq/etc/init.d/lucky 2>/dev/null
+          echo
+          echo "########## 14. LANGUAGE SETTINGS ##########"
+          echo "[uci-defaults with lang / zh_cn / locale]"
+          grep -rn -iE 'lang|zh_cn|zh-cn|locale' /tmp/sq/etc/uci-defaults/ 2>/dev/null | head -60
+          echo "[default-settings-chn package files]"
+          cat /tmp/sq/lib/apk/packages/default-settings-chn.list 2>/dev/null | head -40
+          echo "[luci config lang / theme]"
+          grep -n -E 'lang|mediaurlbase' /tmp/sq/etc/config/luci
+          echo "[aurora theme uci-defaults]"
+          cat /tmp/sq/etc/uci-defaults/30_luci-theme-aurora 2>/dev/null
         } > /tmp/audit.txt
         echo "audit_bytes=$(wc -c < /tmp/audit.txt)"
         head -c 150000 /tmp/audit.txt > /tmp/audit-final.txt
