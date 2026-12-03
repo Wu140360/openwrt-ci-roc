@@ -843,14 +843,94 @@ drwxr-xr-x 0/0               0 2026-12-01 00:23 sysupgrade-zn_m2/
 -rw-r--r-- 0/0        46045184 2026-12-01 00:23 sysupgrade-zn_m2/root
 [extracted files]
 /tmp/sysex/sysupgrade-zn_m2/CONTROL 12 bytes
-/tmp/sysex/sysupgrade-zn_m2/kernel 5584704 bytes
 /tmp/sysex/sysupgrade-zn_m2/root 46045184 bytes
+/tmp/sysex/sysupgrade-zn_m2/kernel 5584704 bytes
 [CONTROL / metadata]
 --- /tmp/sysex/sysupgrade-zn_m2/CONTROL
 BOARD=zn_m2
 
 [rootfs: wifi drivers, lucky, openclash, aurora, usb modules]
-rootfs_entries=0
+rootfs_entries=2704
+-rw------- root/root               429 2026-12-01 00:23 squashfs-root/etc/config/gecoosac
+-rw------- root/root               144 2026-12-01 00:23 squashfs-root/etc/config/lucky
+-rw-r--r-- root/root              7872 2026-12-01 00:23 squashfs-root/etc/config/openclash
+drwxr-xr-x root/root                26 2026-12-01 00:23 squashfs-root/etc/gecoosac
+drwxr-xr-x root/root                 3 2026-12-01 00:23 squashfs-root/etc/gecoosac/tls
+-rwxr-xr-x root/root              1350 2026-12-01 00:23 squashfs-root/etc/hotplug.d/firmware/11-ath11k-caldata
+-rwxr-xr-x root/root             14509 2026-12-01 00:23 squashfs-root/etc/init.d/gecoosac
+-rwxr-xr-x root/root              2774 2026-12-01 00:23 squashfs-root/etc/init.d/lucky
+-rwxr-xr-x root/root            194982 2026-12-01 00:23 squashfs-root/etc/init.d/openclash
+lrwxrwxrwx root/root                29 2026-12-01 00:23 squashfs-root/etc/modules-boot.d/53-usb-dwc3-qcom -> ../modules.d/53-usb-dwc3-qcom
+lrwxrwxrwx root/root                24 2026-12-01 00:23 squashfs-root/etc/modules-boot.d/54-usb-dwc3 -> ../modules.d/54-usb-dwc3
+lrwxrwxrwx root/root                28 2026-12-01 00:23 squashfs-root/etc/modules-boot.d/54-usb-xhci-hcd -> ../modules.d/54-usb-xhci-hcd
+-rw-r--r-- root/root                10 2026-12-01 00:23 squashfs-root/etc/modules.d/53-usb-dwc3-qcom
+-rw-r--r-- root/root                 5 2026-12-01 00:23 squashfs-root/etc/modules.d/54-usb-dwc3
+-rw-r--r-- root/root                 9 2026-12-01 00:23 squashfs-root/etc/modules.d/54-usb-xhci-hcd
+drwxr-xr-x root/root               163 2026-12-01 00:23 squashfs-root/etc/openclash
+-rw-r--r-- root/root            205449 2026-12-01 00:23 squashfs-root/etc/openclash/Country.mmdb
+-rw-r--r-- root/root          10407328 2026-12-01 00:23 squashfs-root/etc/openclash/GeoSite.dat
+-rw-r--r-- root/root             28426 2026-12-01 00:23 squashfs-root/etc/openclash/china_ip6_route.ipset
+-rw-r--r-- root/root             65698 2026-12-01 00:23 squashfs-root/etc/openclash/china_ip_route.ipset
+drwxr-xr-x root/root               645 2026-12-01 00:23 squashfs-root/etc/openclash/custom
+-rw-r--r-- root/root                32 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_chnroute6_pass.list
+-rw-r--r-- root/root                27 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_chnroute_pass.list
+-rw-r--r-- root/root                10 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_domain_dns.list
+-rw-r--r-- root/root               324 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_domain_dns_policy.list
+-rw-r--r-- root/root              2812 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_fake_filter.list
+-rw-r--r-- root/root              1122 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_fallback_filter.yaml
+-rw-r--r-- root/root               267 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_firewall_rules.sh
+-rw-r--r-- root/root               412 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_hosts.list
+-rw-r--r-- root/root               443 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_localnetwork_ipv4.list
+-rw-r--r-- root/root               696 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_localnetwork_ipv6.list
+-rw-r--r-- root/root              6899 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_overwrite.sh
+-rw-r--r-- root/root               344 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_proxy_server_dns_policy.list
+-rw-r--r-- root/root              3338 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_rules.list
+-rw-r--r-- root/root               954 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_rules_2.list
+-rw-r--r-- root/root              1157 2026-12-01 00:23 squashfs-root/etc/openclash/custom/openclash_custom_sniffer.yaml
+drwxr-xr-x root/root                86 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite
+-rw-r--r-- root/root               794 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite/Google_Play
+-rw-r--r-- root/root               228 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite/Tailscale
+-rw-r--r-- root/root               910 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite/WiFi_Calling
+-rw-r--r-- root/root             20623 2026-12-01 00:23 squashfs-root/etc/openclash/overwrite/default
+drwxr-xr-x root/root                39 2026-12-01 00:23 squashfs-root/etc/openclash/rule_provider
+-rw-r--r-- root/root            556732 2026-12-01 00:23 squashfs-root/etc/openclash/rule_provider/oc-cn-domain.mrs
+lrwxrwxrwx root/root                18 2026-12-01 00:23 squashfs-root/etc/rc.d/K10gecoosac -> ../init.d/gecoosac
+lrwxrwxrwx root/root                15 2026-12-01 00:23 squashfs-root/etc/rc.d/K15lucky -> ../init.d/lucky
+lrwxrwxrwx root/root                19 2026-12-01 00:23 squashfs-root/etc/rc.d/K15openclash -> ../init.d/openclash
+lrwxrwxrwx root/root                18 2026-12-01 00:23 squashfs-root/etc/rc.d/S90gecoosac -> ../init.d/gecoosac
+lrwxrwxrwx root/root                15 2026-12-01 00:23 squashfs-root/etc/rc.d/S99lucky -> ../init.d/lucky
+lrwxrwxrwx root/root                19 2026-12-01 00:23 squashfs-root/etc/rc.d/S99openclash -> ../init.d/openclash
+-rw-r--r-- root/root                47 2026-12-01 00:23 squashfs-root/etc/sysupgrade.conf.d/aurora-device
+-rw-r--r-- root/root               235 2026-12-01 00:23 squashfs-root/etc/uci-defaults/30_luci-theme-aurora
+-rw-r--r-- root/root              6210 2026-12-01 00:23 squashfs-root/etc/uci-defaults/80_aurora
+-rwxr-xr-x root/root               580 2026-12-01 00:23 squashfs-root/etc/uci-defaults/81_aurora-fonts
+-rwxr-xr-x root/root              5883 2026-12-01 00:23 squashfs-root/etc/uci-defaults/gecoosac
+-rwxr-xr-x root/root               358 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-gecoosac
+-rw-r--r-- root/root                82 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-i18n-aurora-config-zh-cn
+-rw-r--r-- root/root                82 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-i18n-gecoosac-zh-cn
+-rw-r--r-- root/root                82 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-i18n-lucky-zh-cn
+-rw-r--r-- root/root             11974 2026-12-01 00:23 squashfs-root/etc/uci-defaults/luci-openclash
+-rw-r--r-- root/root                36 2026-12-01 00:23 squashfs-root/lib/apk/packages/gecoosac.conffiles
+-rw-r--r-- root/root                86 2026-12-01 00:23 squashfs-root/lib/apk/packages/gecoosac.conffiles_static
+-rw-r--r-- root/root               146 2026-12-01 00:23 squashfs-root/lib/apk/packages/gecoosac.list
+-rw-r--r-- root/root               104 2026-12-01 00:23 squashfs-root/lib/apk/packages/kmod-usb-dwc3-qcom.list
+-rw-r--r-- root/root                89 2026-12-01 00:23 squashfs-root/lib/apk/packages/kmod-usb-dwc3.list
+-rw-r--r-- root/root               101 2026-12-01 00:23 squashfs-root/lib/apk/packages/kmod-usb-xhci-hcd.list
+-rw-r--r-- root/root              1124 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-app-aurora-config.list
+-rw-r--r-- root/root               199 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-app-gecoosac.list
+-rw-r--r-- root/root               735 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-app-lucky.list
+-rw-r--r-- root/root             11751 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-app-openclash.list
+-rw-r--r-- root/root                95 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-i18n-aurora-config-zh-cn.list
+-rw-r--r-- root/root                85 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-i18n-gecoosac-zh-cn.list
+-rw-r--r-- root/root                79 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-i18n-lucky-zh-cn.list
+-rw-r--r-- root/root              1527 2026-12-01 00:23 squashfs-root/lib/apk/packages/luci-theme-aurora.list
+-rw-r--r-- root/root                18 2026-12-01 00:23 squashfs-root/lib/apk/packages/lucky.conffiles
+-rw-r--r-- root/root                83 2026-12-01 00:23 squashfs-root/lib/apk/packages/lucky.conffiles_static
+-rw-r--r-- root/root               125 2026-12-01 00:23 squashfs-root/lib/apk/packages/lucky.list
+-rw-r--r-- root/root             18392 2026-12-01 00:23 squashfs-root/lib/modules/6.12.118/dwc3-qcom.ko
+-rw-r--r-- root/root             79304 2026-12-01 00:23 squashfs-root/lib/modules/6.12.118/dwc3.ko
+-rw-r--r-- root/root            214600 2026-12-01 00:23 squashfs-root/lib/modules/6.12.118/xhci-hcd.ko
+-rw-r--r-- root/root             18712 2026-12-01 00:23 squashfs-root/lib/modules/6.12.118/xhci-pci.ko
 [wifi .ko count] 0
 
 ########## 10. DEVICE TREE (DTB) VERIFICATION ##########
@@ -858,8 +938,16 @@ dtb_file=none
 (dtb not present in sysupgrade container or dtc unavailable)
 
 ########## 11. Lucky binary version string in rootfs (best effort) ##########
-lucky_bin=none size=
+lucky_bin=/tmp/sq/usr/bin/lucky size=20438989
 [lucky package file list]
+/etc/config/lucky
+/etc/init.d/lucky
+/usr/bin/lucky
+/usr/libexec/lucky-call
+/usr/libexec/lucky-watchdog
+/usr/share/lucky/arch
+V3.qu
+j~uv3.
 
 ########## 12. DTB EXTRACTION FROM KERNEL / FACTORY UBI ##########
 kernel dtb_magic_offsets=[0, 5546512] count=2
@@ -1193,15 +1281,288 @@ found= True
 168:		compatible = "arm,psci-1.0";
 173:		compatible = "qcom,ipq6018-rpm-proc\0qcom,rpm-proc";
 177:			compatible = "qcom,glink-rpm";
+[DTB head 140 lines: root memory node etc]
+/dts-v1/;
+
+/ {
+	#address-cells = <0x02>;
+	#size-cells = <0x02>;
+	interrupt-parent = <0x01>;
+	model = "ZN M2";
+	compatible = "zn,m2\0qcom,ipq6018";
+
+	clocks {
+
+		sleep-clk {
+			compatible = "fixed-clock";
+			clock-frequency = <0x7d00>;
+			#clock-cells = <0x00>;
+			phandle = <0x0f>;
+		};
+
+		xo {
+			compatible = "fixed-clock";
+			clock-frequency = <0x16e3600>;
+			#clock-cells = <0x00>;
+			phandle = <0x0b>;
+		};
+	};
+
+	cpus {
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			reg = <0x00>;
+			enable-method = "psci";
+			next-level-cache = <0x02>;
+			clocks = <0x03 0x01>;
+			clock-names = "cpu";
+			operating-points-v2 = <0x04>;
+			#cooling-cells = <0x02>;
+			phandle = <0x29>;
+		};
+
+		cpu@1 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			enable-method = "psci";
+			reg = <0x01>;
+			next-level-cache = <0x02>;
+			clocks = <0x03 0x01>;
+			clock-names = "cpu";
+			operating-points-v2 = <0x04>;
+			#cooling-cells = <0x02>;
+			phandle = <0x2a>;
+		};
+
+		cpu@2 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			enable-method = "psci";
+			reg = <0x02>;
+			next-level-cache = <0x02>;
+			clocks = <0x03 0x01>;
+			clock-names = "cpu";
+			operating-points-v2 = <0x04>;
+			#cooling-cells = <0x02>;
+			phandle = <0x2b>;
+		};
+
+		cpu@3 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			enable-method = "psci";
+			reg = <0x03>;
+			next-level-cache = <0x02>;
+			clocks = <0x03 0x01>;
+			clock-names = "cpu";
+			operating-points-v2 = <0x04>;
+			#cooling-cells = <0x02>;
+			phandle = <0x2c>;
+		};
+
+		l2-cache {
+			compatible = "cache";
+			cache-level = <0x02>;
+			cache-unified;
+			phandle = <0x02>;
+		};
+	};
+
+	firmware {
+
+		scm {
+			compatible = "qcom,scm-ipq6018\0qcom,scm";
+			qcom,dload-mode = <0x05 0x6100>;
+		};
+	};
+
+	opp-table-cpu {
+		compatible = "operating-points-v2-kryo-cpu";
+		nvmem-cells = <0x06>;
+		opp-shared;
+		phandle = <0x04>;
+
+		opp-864000000 {
+			opp-hz = <0x00 0x337f9800>;
+			opp-microvolt = <0xb1008>;
+			opp-supported-hw = <0x0f>;
+			clock-latency-ns = <0x30d40>;
+		};
+
+		opp-1056000000 {
+			opp-hz = <0x00 0x3ef14800>;
+			opp-microvolt = <0xc042c>;
+			opp-supported-hw = <0x0f>;
+			clock-latency-ns = <0x30d40>;
+		};
+
+		opp-1200000000 {
+			opp-hz = <0x00 0x47868c00>;
+			opp-microvolt = <0xcf850>;
+			opp-supported-hw = <0x0f>;
+			clock-latency-ns = <0x30d40>;
+		};
+
+		opp-1320000000 {
+			opp-hz = <0x00 0x4ead9a00>;
+			opp-microvolt = <0xd2924>;
+			opp-supported-hw = <0x0f>;
+			clock-latency-ns = <0x30d40>;
+		};
+
+		opp-1440000000 {
+			opp-hz = <0x00 0x55d4a800>;
+			opp-microvolt = <0xe1d48>;
+			opp-supported-hw = <0x0f>;
+			clock-latency-ns = <0x30d40>;
+		};
+
+		opp-1512000000 {
 
 ########## 13. DEFAULT THEME / LANGUAGE / CONFIG IN ROOTFS ##########
-[zh-cn i18n uci-defaults count] 0
+--- /tmp/sq/etc/config/luci
+config core main
+	option lang auto
+	option mediaurlbase /luci-static/bootstrap
+	option resourcebase /luci-static/resources
+	option ubuspath /ubus/
+	
+config extern flash_keep
+	option uci 		"/etc/config/"
+	option dropbear "/etc/dropbear/"
+	option openvpn	"/etc/openvpn/"
+	option passwd	"/etc/passwd"
+	option opkg		"/etc/opkg.conf"
+	option firewall	"/etc/firewall.user"
+	option uploads	"/lib/uci/upload/"
+	
+config internal languages
+	
+config internal sauth
+	option sessionpath "/tmp/luci-sessions"
+	option sessiontime 3600
+	
+config internal ccache
+	option enable 1
+		
+config internal themes
+
+config internal apply
+	option rollback 90
+	option holdoff 4
+	option timeout 5
+	option display 1.5
+
+--- /tmp/sq/etc/uci-defaults/30_luci-theme-aurora
+#!/bin/sh
+
+if [ "$PKG_UPGRADE" != 1 ]; then
+	uci get luci.themes.Aurora >/dev/null 2>&1 || \
+	uci batch <<-EOF
+		set luci.themes.Aurora=/luci-static/aurora
+		set luci.main.mediaurlbase=/luci-static/aurora
+		commit luci
+	EOF
+fi
+
+exit 0
+
+--- /tmp/sq/etc/uci-defaults/luci-i18n-aurora-config-zh-cn
+uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+
+--- /tmp/sq/etc/config/lucky
+config lucky
+        option enabled '1'
+        option logger '1'
+        option watchdog '0'
+        option configdir '/etc/config/lucky.daji'
+
+--- /tmp/sq/etc/sysupgrade.conf.d/aurora-device
+/etc/aurora/device.key
+/etc/aurora/device.hash
+
+[zh-cn i18n uci-defaults count] 11
 [wireless config exists?] NO
 [wifi .ko files in rootfs] 0
 [lucky startup script]
+#!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: MIT
+
+START=99
+STOP=15
+USE_PROCD=1
+EXTRA_COMMANDS="watchdog"
+EXTRA_HELP="	watchdog	Recover an unexpectedly stopped service"
+
+PROG=/usr/bin/lucky
+DEFAULT_CONFIG_DIR=/etc/config/lucky.daji
+STOP_MARKER=/var/run/lucky.stopped
+WATCHDOG_LAST=/var/run/lucky-watchdog.last
+
+validate_config_dir() {
+	local newline
+	newline='
+'
+	case "$1" in
+	*"$newline"* | //* | / | /proc | /proc/* | /sys | /sys/* | /dev | /dev/* | /run | /run/* | */../* | */.. | */./* | */.) ;;
+	/*) return 0 ;;
+	*) ;;
+	esac
+	logger -t lucky -p daemon.err "Rejected unsafe config directory: $1"
+	return 1
+}
+
+start_instance() {
+	local section="$1"
+	local enabled config_dir logger_enabled
+
+	config_get_bool enabled "$section" enabled 0
+	[ "$enabled" -eq 1 ] || return 0
+
+	config_get config_dir "$section" configdir "$DEFAULT_CONFIG_DIR"
+	config_get_bool logger_enabled "$section" logger 1
+	validate_config_dir "$config_dir" || return 1
+	umask 077
+	mkdir -p "$config_dir" || return 1
+
 
 ########## 14. LANGUAGE SETTINGS ##########
 [uci-defaults with lang / zh_cn / locale]
+/tmp/sq/etc/uci-defaults/luci-i18n-package-manager-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-vlmcsd-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-cpufreq-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/99-default-settings:7:if ! uci -q get system.@imm_init[0].lang > "/dev/null"; then
+/tmp/sq/etc/uci-defaults/99-default-settings:9:		set luci.main.lang="auto"
+/tmp/sq/etc/uci-defaults/99-default-settings:12:		set system.@imm_init[0].lang="1"
+/tmp/sq/etc/uci-defaults/luci-i18n-lucky-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/gecoosac:194:set_default lang zh || exit 1
+/tmp/sq/etc/uci-defaults/luci-i18n-firewall-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-upnp-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-gecoosac-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-base-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-aurora-config-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-nlbwmon-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-ttyd-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
 [default-settings-chn package files]
+/etc/uci-defaults/99-default-settings-chinese
 [luci config lang / theme]
+2:	option lang auto
+3:	option mediaurlbase /luci-static/bootstrap
+16:config internal languages
 [aurora theme uci-defaults]
+#!/bin/sh
+
+if [ "$PKG_UPGRADE" != 1 ]; then
+	uci get luci.themes.Aurora >/dev/null 2>&1 || \
+	uci batch <<-EOF
+		set luci.themes.Aurora=/luci-static/aurora
+		set luci.main.mediaurlbase=/luci-static/aurora
+		commit luci
+	EOF
+fi
+
+exit 0
