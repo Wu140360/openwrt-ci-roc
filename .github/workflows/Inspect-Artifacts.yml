@@ -103,17 +103,69 @@ jobs:
             esac
           done < /tmp/assetlist.tsv
           echo
-          echo "########## 9. SYSUPGRADE SQUASHFS ROOT LISTING (best effort) ##########"
+          echo "########## 9. SYSUPGRADE CONTAINER / ROOTFS CONTENT ##########"
           SY=$(ls /tmp/art/*sysupgrade.bin 2>/dev/null | head -1)
-          if [ -n "$SY" ] && command -v unsquashfs >/dev/null; then
-            unsquashfs -ll "$SY" 2>/dev/null | grep -iE 'ath11k|mac80211|cfg80211|wireless|lucky|openclash|aurora|gecoosac' | head -60
-            echo "--- squashfs total entries: $(unsquashfs -ll "$SY" 2>/dev/null | wc -l)"
+          if [ -n "$SY" ]; then
+            echo "[tar listing]"
+            tar -tvf "$SY" 2>&1 | head -40
+            rm -rf /tmp/sysex && mkdir -p /tmp/sysex
+            tar -xf "$SY" -C /tmp/sysex 2>&1 | head -10
+            echo "[extracted files]"
+            find /tmp/sysex -maxdepth 3 -type f -printf '%p %s bytes\n' | head -40
+            echo "[CONTROL / metadata]"
+            find /tmp/sysex -iname 'CONTROL' -o -iname '*.json' | head -10 | while read -r f; do
+              echo "--- $f"; head -c 1500 "$f"; echo
+            done
+            echo "[rootfs: wifi drivers, lucky, openclash, aurora, usb modules]"
+            ROOT=$(find /tmp/sysex -type f -size +5M | head -1)
+            if [ -n "$ROOT" ] && command -v unsquashfs >/dev/null; then
+              unsquashfs -ll "$ROOT" 2>/dev/null > /tmp/rootlist.txt
+              echo "rootfs_entries=$(wc -l < /tmp/rootlist.txt)"
+              grep -iE 'ath11k|mac80211|cfg80211|wireless|wpad|hostapd|lucky|openclash|aurora|gecoosac|xhci|dwc3' /tmp/rootlist.txt | head -80
+              echo "[wifi .ko count] $(grep -ciE '\.ko.*(ath|mac80211|cfg80211)' /tmp/rootlist.txt)"
+            else
+              echo "(no rootfs image found or unsquashfs unavailable)"
+            fi
           else
-            echo "(unsquashfs unavailable or no sysupgrade binary)"
+            echo "(no sysupgrade binary)"
+          fi
+          echo
+          echo "########## 10. DEVICE TREE (DTB) VERIFICATION ##########"
+          if ! command -v dtc >/dev/null; then
+            sudo apt-get update -qq >/dev/null 2>&1 && sudo apt-get install -y -qq device-tree-compiler >/dev/null 2>&1
+          fi
+          DTB=$(find /tmp/sysex -type f \( -name '*.dtb' -o -name '*dtb*' \) 2>/dev/null | head -1)
+          echo "dtb_file=${DTB:-none}"
+          if [ -n "$DTB" ] && command -v dtc >/dev/null; then
+            dtc -I dtb -O dts "$DTB" -o /tmp/board.dts 2>/dev/null
+            echo "dts_lines=$(wc -l < /tmp/board.dts)"
+            echo "[q6_region node]"
+            grep -n -A6 -B2 'q6_region' /tmp/board.dts | head -40
+            echo "[memory node]"
+            grep -n -A5 -B2 'memory@' /tmp/board.dts | head -30
+            echo "[wifi nodes / status]"
+            grep -n -B3 -A8 -iE 'wifi@|wifi \{|status = "disabled"' /tmp/board.dts | head -80
+            echo "[usb nodes / status]"
+            grep -n -B2 -A6 -iE 'usb@|usb3|dwc3' /tmp/board.dts | head -60
+            echo "[model / compatible]"
+            grep -n -E 'model =|compatible = "zn|compatible = "cmiot' /tmp/board.dts | head -20
+          else
+            echo "(dtb not present in sysupgrade container or dtc unavailable)"
+          fi
+          echo
+          echo "########## 11. Lucky binary version string in rootfs (best effort) ##########"
+          if [ -n "$ROOT" ] && command -v unsquashfs >/dev/null; then
+            rm -rf /tmp/sq && mkdir -p /tmp/sq
+            unsquashfs -f -d /tmp/sq "$ROOT" >/dev/null 2>&1
+            BIN=$(find /tmp/sq -type f \( -name 'lucky' -o -name 'lucky*' \) -size +1M 2>/dev/null | head -1)
+            echo "lucky_bin=${BIN:-none}"
+            if [ -n "$BIN" ]; then
+              strings "$BIN" | grep -iE 'xiaoman|3\.8\.1|lucky version|v3\.' | head -20
+            fi
           fi
         } > /tmp/audit.txt
         echo "audit_bytes=$(wc -c < /tmp/audit.txt)"
-        head -c 60000 /tmp/audit.txt > /tmp/audit-final.txt
+        head -c 150000 /tmp/audit.txt > /tmp/audit-final.txt
         cat /tmp/audit-final.txt
 
     - name: Publish audit report to repository
