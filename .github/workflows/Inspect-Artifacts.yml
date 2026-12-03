@@ -158,11 +158,40 @@ jobs:
             rm -rf /tmp/sq && mkdir -p /tmp/sq
             unsquashfs -f -d /tmp/sq "$ROOT" >/dev/null 2>&1
             BIN=$(find /tmp/sq -type f \( -name 'lucky' -o -name 'lucky*' \) -size +1M 2>/dev/null | head -1)
-            echo "lucky_bin=${BIN:-none}"
+            echo "lucky_bin=${BIN:-none} size=$(stat -c%s "$BIN" 2>/dev/null)"
+            echo "[lucky package file list]"
+            cat /tmp/sq/lib/apk/packages/lucky.list 2>/dev/null
             if [ -n "$BIN" ]; then
               strings "$BIN" | grep -iE 'xiaoman|3\.8\.1|lucky version|v3\.' | head -20
             fi
           fi
+          echo
+          echo "########## 12. DTB EXTRACTION FROM KERNEL / FACTORY UBI ##########"
+          echo 'aW1wb3J0IG9zLCBzdWJwcm9jZXNzLCBnbG9iCm1hZ2ljID0gYidceGQwXHgwZFx4ZmVceGVkJwpmaWxlcyA9IFsnL3RtcC9zeXNleC9zeXN1cGdyYWRlLXpuX20yL2tlcm5lbCddICsgZ2xvYi5nbG9iKCcvdG1wL2FydC8qZmFjdG9yeS51YmknKQpmb3VuZCA9IEZhbHNlCmZvciBmIGluIGZpbGVzOgogICAgaWYgbm90IG9zLnBhdGguZXhpc3RzKGYpOgogICAgICAgIGNvbnRpbnVlCiAgICBkYXRhID0gb3BlbihmLCAncmInKS5yZWFkKCkKICAgIG9mZnMgPSBbXQogICAgcCA9IDAKICAgIHdoaWxlIFRydWU6CiAgICAgICAgaSA9IGRhdGEuZmluZChtYWdpYywgcCkKICAgICAgICBpZiBpIDwgMDoKICAgICAgICAgICAgYnJlYWsKICAgICAgICBvZmZzLmFwcGVuZChpKTsgcCA9IGkgKyA0CiAgICBwcmludChmIntvcy5wYXRoLmJhc2VuYW1lKGYpfSBkdGJfbWFnaWNfb2Zmc2V0cz17b2Zmc1s6MjBdfSBjb3VudD17bGVuKG9mZnMpfSIpCiAgICBmb3IgaSBpbiBvZmZzWzoyMF06CiAgICAgICAgY2FuZCA9ICcvdG1wL2NhbmQuZHRiJwogICAgICAgIG9wZW4oY2FuZCwgJ3diJykud3JpdGUoZGF0YVtpOmkrMjYyMTQ0XSkKICAgICAgICB0cnk6CiAgICAgICAgICAgIHIgPSBzdWJwcm9jZXNzLnJ1bihbJ2R0YycsICctSScsICdkdGInLCAnLU8nLCAnZHRzJywgY2FuZF0sCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjYXB0dXJlX291dHB1dD1UcnVlLCB0ZXh0PVRydWUsIHRpbWVvdXQ9NjApCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgICAgICBwcmludCgnZHRjIGVycm9yJywgZSk7IGNvbnRpbnVlCiAgICAgICAgaWYgci5yZXR1cm5jb2RlID09IDAgYW5kICdxNl9yZWdpb24nIGluIHIuc3Rkb3V0IGFuZCBub3QgZm91bmQ6CiAgICAgICAgICAgIG9wZW4oJy90bXAvYm9hcmQuZHRzJywgJ3cnKS53cml0ZShyLnN0ZG91dCkKICAgICAgICAgICAgcHJpbnQoZiJGT1VORF9EVEIgZmlsZT17b3MucGF0aC5iYXNlbmFtZShmKX0gb2Zmc2V0PXtpfSBkdHNfbGluZXM9e3Iuc3Rkb3V0LmNvdW50KGNocigxMCkpKzF9IikKICAgICAgICAgICAgZm91bmQgPSBUcnVlCg==' | base64 -d > /tmp/dtb_scan.py && python3 /tmp/dtb_scan.py
+          if [ -f /tmp/board.dts ]; then
+            echo "[q6_region node]"
+            grep -n -A6 -B2 'q6_region' /tmp/board.dts | head -40
+            echo "[memory node]"
+            grep -n -A5 -B2 'memory@' /tmp/board.dts | head -30
+            echo "[wifi nodes / disabled status]"
+            grep -n -B3 -A8 -iE 'wifi@|wifi \{|status = "disabled"' /tmp/board.dts | head -100
+            echo "[usb nodes]"
+            grep -n -B2 -A6 -iE 'usb@|dwc3' /tmp/board.dts | head -60
+            echo "[model / compatible]"
+            grep -n -E 'model =|compatible = ' /tmp/board.dts | head -15
+          else
+            echo "(no DTB containing q6_region found)"
+          fi
+          echo
+          echo "########## 13. DEFAULT THEME / LANGUAGE / CONFIG IN ROOTFS ##########"
+          for f in /tmp/sq/etc/config/luci /tmp/sq/etc/uci-defaults/30_luci-theme-aurora /tmp/sq/etc/uci-defaults/luci-i18n-aurora-config-zh-cn /tmp/sq/etc/config/lucky /tmp/sq/etc/sysupgrade.conf.d/aurora-device; do
+            if [ -f "$f" ]; then echo "--- $f"; head -c 800 "$f"; echo; fi
+          done
+          echo "[zh-cn i18n uci-defaults count] $(ls /tmp/sq/etc/uci-defaults/luci-i18n-*-zh-cn 2>/dev/null | wc -l)"
+          echo "[wireless config exists?] $(test -e /tmp/sq/etc/config/wireless && echo YES || echo NO)"
+          echo "[wifi .ko files in rootfs] $(find /tmp/sq/lib/modules -name '*.ko' 2>/dev/null | grep -ciE 'ath|mac80211|cfg80211')"
+          echo "[lucky startup script]"
+          head -40 /tmp/sq/etc/init.d/lucky 2>/dev/null
         } > /tmp/audit.txt
         echo "audit_bytes=$(wc -c < /tmp/audit.txt)"
         head -c 150000 /tmp/audit.txt > /tmp/audit-final.txt
