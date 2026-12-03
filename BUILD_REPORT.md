@@ -3,7 +3,7 @@
 - **操作分支**：`zn-m2-nowifi-aurora-final`（新建，基于本仓库已有分支 `zn-m2-nowifi-512m-usb` @ `8b5b67b`；该分支曾成功产出 `ZN-M2-NoWiFi-Custom` 固件，作为可运行基线）
 - **主仓库**：`Wu140360/openwrt-ci-roc`（master `7d8d819`；按要求未重复阅读 `laipeng668/openwrt-ci-roc`）
 - **源码仓库**：`laipeng668/LibWrt` `25.12-nss` @ `7c3dc56`（已拉取并逐文件阅读）
-- **编译工作流**：`.github/workflows/ZN-M2-NoWiFi-Final.yml`（仅 `workflow_dispatch`，不会因 push 自动触发）
+- **编译工作流**：`.github/workflows/ZN-M2-NoWiFi-Custom.yml`（复用仓库已注册工作流 ID `438988832`，显示名 `ZN-M2-NoWiFi-Final`；仅 `workflow_dispatch`，不会因 push 自动触发）
 - **Release Tag**：`ZN-M2-NoWiFi-Final`
 - **核查结论**：12 条要求全部有对应配置/脚本/外链证据；核查报告提交后才触发编译。
 
@@ -89,11 +89,11 @@
 
 - 保留：`Build-OpenWrt.yml`（含 `lucky_version` 输入透传）、`Roc-script.sh`、`General.config`、`ZN-M2.NoWiFi.config`、`README.md`、`BUILD_REPORT.md`、`keys/`、`Homepage.png`、`LICENSE`、`.gitattributes`
 - 新增：`ZN-M2-NoWiFi-Final.yml`、`BUILD_REPORT.md`、本分支
-- 删除：其它机型/软件包工作流与配置、`SDK-script.sh`、`diagnose/`、旧 `ZN-M2-NoWiFi-Custom.yml`
+- 删除：其它机型/软件包工作流与配置、`SDK-script.sh`、`diagnose/`、临时诊断/审计脚本
 - 关键脚本动作：默认 IP `192.168.2.1`、hostname `Roc`、q6_region→16MB、`&wifi` 禁用、DEFAULT_PACKAGES 去 WiFi、`Device/zn_m2` 包清空、Aurora 默认主题、Lucky 小满动态版本与配套包核验、OpenClash 官方 master、feeds 更新安装。
 
 ---
 
 ## 七、触发编译
 
-核查报告已随本分支提交；随后通过 GitHub Actions API 对 `zn-m2-nowifi-aurora-final` 分支触发 `ZN-M2-NoWiFi-Final.yml`，输入 `lucky_version=auto`。编译约 1-2 小时，产物发布到本仓库 Releases 的 `ZN-M2-NoWiFi-Final` Tag。
+核查报告已随本分支提交；随后通过 GitHub Actions API 对 `zn-m2-nowifi-aurora-final` 分支触发 `.github/workflows/ZN-M2-NoWiFi-Custom.yml`（显示名 `ZN-M2-NoWiFi-Final`，注册 ID `438988832`），输入 `lucky_version=auto`。编译约 1-2 小时，产物发布到本仓库 Releases 的 `ZN-M2-NoWiFi-Final` Tag。
