@@ -7,7 +7,7 @@ on:
       job_id:
         description: 要诊断的 job id
         required: false
-        default: '143904957769'
+        default: '143935392605'
         type: string
   push:
     branches:
@@ -29,7 +29,7 @@ jobs:
         JOB_ID: ${{ inputs.job_id }}
       run: |
         set -x
-        jid="${JOB_ID:-143904957769}"
+        jid="${JOB_ID:-143935392605}"
         curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
           "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/jobs/$jid/logs" -o /tmp/job.log
         echo "log_bytes=$(wc -c < /tmp/job.log)"
@@ -51,6 +51,9 @@ jobs:
           else
             echo "(no make failure line found yet)"
           fi
+          echo "=== BUILD PACKAGE LINES (rust / ruby / lucky / openclash / gecoosac / aurora) ==="
+          grep -inE 'make\[[0-9]+\] -C (feeds/packages/lang/(rust|ruby)|package/luci-app-lucky|package/luci-app-openclash|package/luci-app-gecoosac|feeds/luci/themes/luci-theme-aurora)|ERROR: package/feeds/packages/rust' /tmp/clean.log \
+            | head -60 | cut -c1-300
           echo "=== LOG TAIL 120 ==="
           tail -120 /tmp/clean.log | cut -c1-400
         } > /tmp/errors.txt
