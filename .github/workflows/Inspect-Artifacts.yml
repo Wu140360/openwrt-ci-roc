@@ -21,7 +21,7 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ZN-M2-NoWiFi-Custom
-        JOB_ID: '143935392605'
+        JOB_ID: '144610246375'
       run: |
         set +e
         set +o pipefail
@@ -204,9 +204,41 @@ jobs:
           grep -n -E 'lang|mediaurlbase' /tmp/sq/etc/config/luci
           echo "[aurora theme uci-defaults]"
           cat /tmp/sq/etc/uci-defaults/30_luci-theme-aurora 2>/dev/null
+          echo
+          echo "########## 15. THIS BUILD: btop/htop + 6 NEW PACKAGES + DEPENDENCIES ##########"
+          echo "[manifest: target packages]"
+          grep -iE '^(btop|htop|kmod-nls-cp936|dosfstools|exfat-mkfs|exfat-fsck|mtr-nojson|mtr-json|tmux|libstdcpp|libevent2|libevent2-core|jansson4|libiconv|musl-fts|parted|smartmontools|btrfs-progs|kmod-fs-msdos|kmod-nls-cp932|kmod-nls-cp950) ' "$M" || echo "(none)"
+          echo "[htop / btop presence]"
+          grep -iE '^htop ' "$M" && echo "HTOP_PRESENT=YES" || echo "HTOP_PRESENT=NO"
+          grep -iE '^btop ' "$M" && echo "BTOP_PRESENT=YES" || echo "BTOP_PRESENT=NO"
+          echo "[rootfs: htop / btop binaries]"
+          find /tmp/sq -type f \( -name 'htop' -o -name 'btop' \) -printf '%p %s bytes\n' 2>/dev/null
+          echo "[rootfs: new CLI tools & kernel module]"
+          find /tmp/sq -type f \( -name 'mkfs.fat' -o -name 'mkfs.vfat' -o -name 'fsck.fat' -o -name 'fsck.vfat' -o -name 'mkfs.exfat' -o -name 'fsck.exfat' -o -name 'mtr' -o -name 'mtr-packet' -o -name 'tmux' -o -name 'nls_cp936.ko' \) -printf '%p %s bytes\n' 2>/dev/null
+          echo "[rootfs: C++ / event runtime libs]"
+          find /tmp/sq -type f \( -name 'libstdc++.so*' -o -name 'libevent*' -o -name 'libjansson*' \) -printf '%p %s bytes\n' 2>/dev/null | head -30
+          echo "[unsquashfs -ll listing matches]"
+          grep -iE 'btop|htop|mkfs\.fat|mkfs\.exfat|fsck\.exfat|/mtr|/tmux|nls_cp936|libstdc|libevent' /tmp/rootlist.txt 2>/dev/null | head -60
+          echo "[apk package .list files]"
+          for p in btop htop kmod-nls-cp936 dosfstools exfat-mkfs exfat-fsck mtr-nojson mtr-json tmux libstdcpp libevent2-core; do
+            f="/tmp/sq/lib/apk/packages/$p.list"
+            if [ -f "$f" ]; then echo "--- $p"; cat "$f"; else echo "--- $p (absent)"; fi
+          done
+          echo "[usr/sbin mkfs* fsck*]"
+          ls -l /tmp/sq/usr/sbin/mkfs* /tmp/sq/usr/sbin/fsck* 2>/dev/null
+          echo "[firmware sizes]"
+          for f in /tmp/art/*factory.ubi /tmp/art/*sysupgrade.bin; do
+            [ -f "$f" ] && echo "$(basename "$f") $(stat -c%s "$f") bytes"
+          done
+          echo "[duplicate / plan-out checks]"
+          echo "mtr_variants=$(grep -icE '^mtr-(nojson|json) ' "$M")"
+          echo "watchcat=$(grep -icE '^(watchcat|luci-app-watchcat) ' "$M")"
+          echo "diskman=$(grep -icE '^luci-app-diskman ' "$M")"
+          echo "wifi_driver_ko=$(find /tmp/sq/lib/modules -name '*.ko' 2>/dev/null | grep -ciE 'ath|mac80211|cfg80211')"
+          echo "zh_cn_i18n_count=$(grep -icE '^luci-i18n-.*-zh-cn ' "$M")"
         } > /tmp/audit.txt
         echo "audit_bytes=$(wc -c < /tmp/audit.txt)"
-        head -c 150000 /tmp/audit.txt > /tmp/audit-final.txt
+        head -c 400000 /tmp/audit.txt > /tmp/audit-final.txt
         cat /tmp/audit-final.txt
 
     - name: Publish audit report to repository
