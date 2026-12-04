@@ -1,113 +1,113 @@
 ########## 1. RELEASE ASSET LIST ##########
-829209648	libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin	52848891
-829209447	libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi	54919168
-829209859	ZN-M2-NoWiFi-Custom.config	328371
-829209830	ZN-M2-NoWiFi-Custom.config.buildinfo	5486
-829209801	ZN-M2-NoWiFi-Custom.manifest	11045
-829209885	ZN-M2-NoWiFi-Custom.Packages.tar.gz	58813540
-829209779	ZN-M2-NoWiFi-Custom.third-party-sources.txt	743
+830737910	libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin	52920571
+830737688	libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi	54919168
+830738134	ZN-M2-NoWiFi-Custom.config	330302
+830738114	ZN-M2-NoWiFi-Custom.config.buildinfo	5647
+830738071	ZN-M2-NoWiFi-Custom.manifest	11236
+830738168	ZN-M2-NoWiFi-Custom.Packages.tar.gz	58895778
+830738014	ZN-M2-NoWiFi-Custom.third-party-sources.txt	743
 
 ########## 2. BUILD JOB LOG: CUSTOM CONFIG / ERROR LINES ##########
-1:﻿2026-12-03T21:22:59.8004105Z Current runner version: '2.338.2'
+1:﻿2026-12-04T05:45:50.2802365Z Current runner version: '2.338.2'
 4:Version: 20261111.635
 18:Version: 20261129.29.1
 44:  release_summary: 兆能 M2（zn_m2）专用无 WiFi 固件：512M 内存 / 96M 大分区 / USB3.0。满血 NSS 且剔除 WiFi 部分，q6_region 缩至 16MB；Aurora 主题、全简体中文、ttyd 终端；集成 OpenClash（官方 master）、UPnP、集客 AC、WireGuard、nlbwmon、KMS 与 L
-49:  lucky_version: 
-153:autoconf is already the newest version (2.71-3).
-154:automake is already the newest version (1:1.16.5-1.3ubuntu1).
-155:binutils is already the newest version (2.42-4ubuntu2.11).
-156:bison is already the newest version (2:3.8.2+dfsg-1ubuntu0.24.04.1).
-157:bzip2 is already the newest version (1.0.8-5.1ubuntu0.1).
-158:cpio is already the newest version (2.15+dfsg-1ubuntu2.1).
-161:flex is already the newest version (2.6.4-8.2build1).
-162:gawk is already the newest version (1:5.2.1-2ubuntu0.1).
-164:git is already the newest version (1:2.56.1-0ppa1~ubuntu24.04.1).
-166:haveged is already the newest version (1.9.14-1ubuntu2).
-167:libncurses-dev is already the newest version (6.4+20240113-1ubuntu2.2).
-169:libtool is already the newest version (2.4.7-7build1).
-170:nano is already the newest version (7.2-2ubuntu0.2).
-172:p7zip-full is already the newest version (16.02+transitional.1).
-173:patch is already the newest version (2.7.6-7build3).
-175:pkgconf is already the newest version (1.8.1-2build1).
-177:python3 is already the newest version (3.12.3-0ubuntu2.1).
-178:python3-pip is already the newest version (24.0+dfsg-1ubuntu1.3).
-179:libpython3-dev is already the newest version (3.12.3-0ubuntu2.1).
-181:squashfs-tools is already the newest version (1:4.6.1-1build1).
-183:swig is already the newest version (4.2.0-2ubuntu1).
-184:texinfo is already the newest version (7.1-3build2).
-185:upx-ucl is already the newest version (4.2.2-3).
-186:unzip is already the newest version (6.0-28ubuntu4.1).
-187:vim is already the newest version (2:9.1.0016-1ubuntu7.20).
-190:xxd is already the newest version (2:9.1.0016-1ubuntu7.20).
-192:zlib1g-dev is already the newest version (1:1.3.dfsg-3.1ubuntu2.3).
-281:  subversion-tools perl-tk xpdf | pdf-viewer xzdec texlive-binaries-sse2
-354:  qemu-utils scons sgml-data sgmlspl subversion t1utils teckit tex-gyre
-670:Get:303 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 subversion amd64 1.14.3-1build4 [908 kB]
-1751:Selecting previously unselected package subversion.
-1752:Preparing to unpack .../288-subversion_1.14.3-1build4_amd64.deb ...
-1753:Unpacking subversion (1.14.3-1build4) ...
-1788:Creating config file /etc/papersize with new version
-2104:Setting up subversion (1.14.3-1build4) ...
-2284:##[group]Getting Git version info
-2286:[command]/usr/bin/git version
-2287:git version 2.56.1
-2324:[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +38b3a65c8cca3c4fc1d265aefefa130beda37c5d:refs/remotes/origin/zn-m2-nowifi-512m-usb
-2358:    echo "Error: source clone failed after $attempt attempts" >&2
-2359:    exit 1
-2361:  echo "::warning::Source clone failed (attempt $attempt/3); retrying."
-2368:VERSION_INFO="$(git show -s --date=short --format="作者: %an<br/>时间: %cd<br/>内容: %s<br/>hash: %H")"
-2370:  echo "version_info<<EOF"
-2371:  echo "$VERSION_INFO"
-2374:VERSION_KERNEL="$(grep -oP 'LINUX_KERNEL_HASH-\K[0-9]+\.[0-9]+\.[0-9]+' "target/linux/generic/$KERNEL_FILE" | head -n 1 || true)"
-2375:echo "version_kernel=${VERSION_KERNEL:-unknown}" >> "$GITHUB_OUTPUT"
-2490:(node:12115) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
-2527:(node:12137) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
-3023:Collecting package info: feeds/packages/lang/python/python-awesomeversion
-3166:Collecting package info: feeds/packages/lang/python/python-semantic-version
-3300:Collecting package info: feeds/packages/libs/libdouble-conversion
-3319:Collecting package info: feeds/packages/libs/libgpg-error
-3921:Collecting package info: feeds/packages/net/subversion
-4710:Collecting package info: feeds/video/libs/libdouble-conversion
-4759:  LUCKY_VERSION: 
-4761:q6_region -> 16MB (no WiFi)
-4762:wifi DT node -> disabled
-4768:Cloning into 'package/luci-app-lucky'...
-4769:Lucky xiaoman candidate: https://release.66666.host/v3.8.1/3.8.1_xiaoman/lucky_3.8.1_Linux_arm64_xiaoman.tar.gz
-4794:Lucky xiaoman version: 3.8.1
-4834:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-nixio', which does not exist
-4835:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-jsonc', which does not exist
-4836:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-ip', which does not exist
-4837:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'luci-base/host', which does not exist
-4838:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'csstidy/host', which does not exist
-4839:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'luasrcdiet/host', which does not exist
-4946:Installing package 'libgpg-error' from packages
-5646:Installing package 'libdouble-conversion' from packages
-6201:Installing package 'python-semantic-version' from packages
-6213:Installing package 'python-awesomeversion' from packages
-6452:Installing package 'subversion' from packages
-6947:    echo "Error: make download failed after $attempt attempts" >&2
-6948:    exit 1
-6950:  echo "::warning::make download failed (attempt $attempt/3); removing incomplete files before retry."
-7154: make[2] -C package/luci-app-lucky/luci-app-lucky download
-7155: make[2] -C package/luci-app-lucky/lucky download
-7238: make[3] diffconfig buildversion feedsversion
-7320: make[3] -C package/luci-app-lucky/lucky compile
-7396: make[3] -C package/luci-app-lucky/luci-app-lucky compile
-7473:    echo "Error: unsupported package extension: $PACKAGE_EXTENSION (expected apk or ipk)" >&2
-7474:    exit 1
-7484:  echo "Error: no .$PACKAGE_EXTENSION package files found under $OPENWRT_PATH/bin/packages" >&2
-7485:  exit 1
-7496:  echo "Error: third-party source revision file was not generated: $third_party_sources" >&2
-7497:  exit 1
-7500:rm -rf packages feeds.buildinfo version.buildinfo sha256sums profiles.json
-7525:  if-no-files-found: error
-7551:(node:477688) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
-7582:(node:477700) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
-7590:(node:477718) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
-7595:[command]/usr/bin/git version
-7596:git version 2.56.1
-7610:Set output 'version_info'
-7611:Set output 'version_kernel'
+49:  lucky_version: auto
+152:autoconf is already the newest version (2.71-3).
+153:automake is already the newest version (1:1.16.5-1.3ubuntu1).
+154:binutils is already the newest version (2.42-4ubuntu2.11).
+155:bison is already the newest version (2:3.8.2+dfsg-1ubuntu0.24.04.1).
+156:bzip2 is already the newest version (1.0.8-5.1ubuntu0.1).
+157:cpio is already the newest version (2.15+dfsg-1ubuntu2.1).
+160:flex is already the newest version (2.6.4-8.2build1).
+161:gawk is already the newest version (1:5.2.1-2ubuntu0.1).
+163:git is already the newest version (1:2.56.1-0ppa1~ubuntu24.04.1).
+165:haveged is already the newest version (1.9.14-1ubuntu2).
+166:libncurses-dev is already the newest version (6.4+20240113-1ubuntu2.2).
+168:libtool is already the newest version (2.4.7-7build1).
+169:nano is already the newest version (7.2-2ubuntu0.2).
+171:p7zip-full is already the newest version (16.02+transitional.1).
+172:patch is already the newest version (2.7.6-7build3).
+174:pkgconf is already the newest version (1.8.1-2build1).
+176:python3 is already the newest version (3.12.3-0ubuntu2.1).
+177:python3-pip is already the newest version (24.0+dfsg-1ubuntu1.3).
+178:libpython3-dev is already the newest version (3.12.3-0ubuntu2.1).
+180:squashfs-tools is already the newest version (1:4.6.1-1build1).
+182:swig is already the newest version (4.2.0-2ubuntu1).
+183:texinfo is already the newest version (7.1-3build2).
+184:upx-ucl is already the newest version (4.2.2-3).
+185:unzip is already the newest version (6.0-28ubuntu4.1).
+186:vim is already the newest version (2:9.1.0016-1ubuntu7.20).
+189:xxd is already the newest version (2:9.1.0016-1ubuntu7.20).
+191:zlib1g-dev is already the newest version (1:1.3.dfsg-3.1ubuntu2.3).
+280:  subversion-tools perl-tk xpdf | pdf-viewer xzdec texlive-binaries-sse2
+353:  qemu-utils scons sgml-data sgmlspl subversion t1utils teckit tex-gyre
+669:Get:303 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 subversion amd64 1.14.3-1build4 [908 kB]
+1750:Selecting previously unselected package subversion.
+1751:Preparing to unpack .../288-subversion_1.14.3-1build4_amd64.deb ...
+1752:Unpacking subversion (1.14.3-1build4) ...
+1787:Creating config file /etc/papersize with new version
+2103:Setting up subversion (1.14.3-1build4) ...
+2283:##[group]Getting Git version info
+2285:[command]/usr/bin/git version
+2286:git version 2.56.1
+2323:[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +053df1f9663845c83c18ece43576960fb875319d:refs/remotes/origin/zn-m2-nowifi-512m-usb
+2357:    echo "Error: source clone failed after $attempt attempts" >&2
+2358:    exit 1
+2360:  echo "::warning::Source clone failed (attempt $attempt/3); retrying."
+2367:VERSION_INFO="$(git show -s --date=short --format="作者: %an<br/>时间: %cd<br/>内容: %s<br/>hash: %H")"
+2369:  echo "version_info<<EOF"
+2370:  echo "$VERSION_INFO"
+2373:VERSION_KERNEL="$(grep -oP 'LINUX_KERNEL_HASH-\K[0-9]+\.[0-9]+\.[0-9]+' "target/linux/generic/$KERNEL_FILE" | head -n 1 || true)"
+2374:echo "version_kernel=${VERSION_KERNEL:-unknown}" >> "$GITHUB_OUTPUT"
+2489:(node:11958) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2527:(node:11976) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+3010:Collecting package info: feeds/packages/lang/python/python-awesomeversion
+3153:Collecting package info: feeds/packages/lang/python/python-semantic-version
+3287:Collecting package info: feeds/packages/libs/libdouble-conversion
+3306:Collecting package info: feeds/packages/libs/libgpg-error
+3908:Collecting package info: feeds/packages/net/subversion
+4697:Collecting package info: feeds/video/libs/libdouble-conversion
+4746:  LUCKY_VERSION: auto
+4748:q6_region -> 16MB (no WiFi)
+4749:wifi DT node -> disabled
+4755:Cloning into 'package/luci-app-lucky'...
+4756:Lucky xiaoman candidate: https://release.66666.host/v3.8.1/3.8.1_xiaoman/lucky_3.8.1_Linux_arm64_xiaoman.tar.gz
+4782:Lucky xiaoman version: 3.8.1
+4822:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-nixio', which does not exist
+4823:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-jsonc', which does not exist
+4824:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a dependency on 'luci-lib-ip', which does not exist
+4825:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'luci-base/host', which does not exist
+4826:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'csstidy/host', which does not exist
+4827:WARNING: Makefile 'package/luci-app-lucky/luci-app-lucky/Makefile' has a build dependency on 'luasrcdiet/host', which does not exist
+4934:Installing package 'libgpg-error' from packages
+5634:Installing package 'libdouble-conversion' from packages
+6189:Installing package 'python-semantic-version' from packages
+6201:Installing package 'python-awesomeversion' from packages
+6440:Installing package 'subversion' from packages
+6935:    echo "Error: make download failed after $attempt attempts" >&2
+6936:    exit 1
+6938:  echo "::warning::make download failed (attempt $attempt/3); removing incomplete files before retry."
+7145: make[2] -C package/luci-app-lucky/luci-app-lucky download
+7146: make[2] -C package/luci-app-lucky/lucky download
+7229: make[3] diffconfig buildversion feedsversion
+7265: make[3] -C package/luci-app-lucky/lucky compile
+7387: make[3] -C package/luci-app-lucky/luci-app-lucky compile
+7467:    echo "Error: unsupported package extension: $PACKAGE_EXTENSION (expected apk or ipk)" >&2
+7468:    exit 1
+7478:  echo "Error: no .$PACKAGE_EXTENSION package files found under $OPENWRT_PATH/bin/packages" >&2
+7479:  exit 1
+7490:  echo "Error: third-party source revision file was not generated: $third_party_sources" >&2
+7491:  exit 1
+7494:rm -rf packages feeds.buildinfo version.buildinfo sha256sums profiles.json
+7519:  if-no-files-found: error
+7545:(node:478966) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+7576:(node:478979) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+7586:(node:478998) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+7605:[command]/usr/bin/git version
+7606:git version 2.56.1
+7620:Set output 'version_info'
+7621:Set output 'version_kernel'
 
 ########## 3. FULL MANIFEST ##########
 6rd - 13
@@ -148,6 +148,7 @@ getrandom - 2025.10.30~6f78fa49-r1
 hdparm - 9.65-r2
 ip-full - 6.18.0-r2
 iperf3 - 3.22-r1
+irqbalance - 1.9.5-r1
 jansson4 - 2.14.1-r1
 jshn - 2026.11.02~ff13b89e-r1
 jsonfilter - 2026.03.16~b9034210-r1
@@ -316,6 +317,7 @@ libnettle8 - 3.10.2-r1
 libnfnetlink0 - 1.0.2-r1
 libnftnl11 - 1.3.1-r1
 libnghttp2-14 - 1.70.0-r1
+libnl-nss - 13.0.2024.11.27~7233e22-r2
 libnl-tiny1 - 2025.12.02~40493a65-r1
 libopenssl-conf - 3.5.9-r1
 libopenssl3 - 3.5.9-r1
@@ -351,6 +353,7 @@ luci-app-aurora-config - 1.2.5-r20260920
 luci-app-cpufreq - 26.328.11195~289da3f
 luci-app-firewall - 26.328.11195~289da3f
 luci-app-gecoosac - 2.2-r5
+luci-app-irqbalance - 26.328.11195~289da3f
 luci-app-lucky - 3.0.0-r31
 luci-app-nlbwmon - 26.328.11195~289da3f
 luci-app-openclash - 0.48.002
@@ -365,6 +368,7 @@ luci-i18n-base-zh-cn - 26.328.11195~289da3f
 luci-i18n-cpufreq-zh-cn - 26.328.11195~289da3f
 luci-i18n-firewall-zh-cn - 26.328.11195~289da3f
 luci-i18n-gecoosac-zh-cn - 26.256.11253~2c40673
+luci-i18n-irqbalance-zh-cn - 26.328.11195~289da3f
 luci-i18n-lucky-zh-cn - 26.308.05975~b07f65c
 luci-i18n-nlbwmon-zh-cn - 26.328.11195~289da3f
 luci-i18n-package-manager-zh-cn - 26.328.11195~289da3f
@@ -400,6 +404,7 @@ nlbwmon - 2025.06.02~29236be6-r1
 nss-eip-firmware - 2.5.7-r1
 nss-firmware - 2025.05.01-r1
 nss-firmware-ipq60xx - 2025.05.01-r1
+nssinfo - 13.0.2024.11.27~7233e22-r2
 ntfs3-mount - 10
 odhcp6c - 2026.06.27~10a52220-r3
 odhcpd-ipv6only - 2026.06.29~5d7be43f-r1
@@ -510,6 +515,7 @@ CONFIG_PACKAGE_hdparm=y
 CONFIG_PACKAGE_hostapd-common=m
 CONFIG_PACKAGE_ip-full=y
 CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_irqbalance=y
 CONFIG_PACKAGE_iw=m
 CONFIG_PACKAGE_kmod-ath=m
 CONFIG_PACKAGE_kmod-ath11k=m
@@ -562,6 +568,7 @@ CONFIG_PACKAGE_liblucihttp-lua=y
 CONFIG_PACKAGE_libmount=y
 CONFIG_PACKAGE_libncurses=y
 CONFIG_PACKAGE_libnghttp2=y
+CONFIG_PACKAGE_libnl-nss=y
 CONFIG_PACKAGE_libopenssl-legacy=m
 CONFIG_PACKAGE_libpcap=y
 CONFIG_PACKAGE_libreadline=y
@@ -578,6 +585,7 @@ CONFIG_PACKAGE_lsblk=y
 CONFIG_PACKAGE_lua=y
 CONFIG_PACKAGE_luci-app-aurora-config=y
 CONFIG_PACKAGE_luci-app-gecoosac=y
+CONFIG_PACKAGE_luci-app-irqbalance=y
 CONFIG_PACKAGE_luci-app-lucky=y
 CONFIG_PACKAGE_luci-app-nlbwmon=y
 CONFIG_PACKAGE_luci-app-openclash=y
@@ -587,6 +595,7 @@ CONFIG_PACKAGE_luci-app-vlmcsd=y
 CONFIG_PACKAGE_luci-compat=y
 CONFIG_PACKAGE_luci-i18n-aurora-config-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-gecoosac-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-irqbalance-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
@@ -605,6 +614,7 @@ CONFIG_PACKAGE_miniupnpd-nftables=y
 CONFIG_PACKAGE_mtr-nojson=y
 CONFIG_PACKAGE_nano-full=y
 CONFIG_PACKAGE_nlbwmon=y
+CONFIG_PACKAGE_nssinfo=y
 CONFIG_PACKAGE_openssh-sftp-server=y
 CONFIG_PACKAGE_openssl-util=y
 CONFIG_PACKAGE_resolveip=y
@@ -641,7 +651,7 @@ CONFIG_PACKAGE_zram-swap=y
 
 ########## 5. THIRD-PARTY SOURCES ##########
 Repository	Branch	Commit
-https://github.com/laipeng668/packages	master	5ddd2c318659c085100ced945b7e96efcdd892ed
+https://github.com/laipeng668/packages	master	ec6a771309d36ce0b7f18f57aa780161a0a46b76
 https://github.com/immortalwrt/packages	master	7a34fbb3596b47fd6d6438263f2d3d578c8f5c7c
 https://github.com/immortalwrt/luci	master	6839c87b4da0e8274ab6c0948e688c26447c1547
 https://github.com/eamonxg/luci-theme-aurora	master	298dbcc74ddf820923a51285fb0826d429e5d7ca
@@ -738,39 +748,40 @@ https://github.com/vernesong/OpenClash	master	e553e82e01c697aefbe1555261a503f425
 6057:CONFIG_PACKAGE_luci-i18n-cpufreq-zh-cn=y
 6096:CONFIG_PACKAGE_luci-i18n-firewall-zh-cn=y
 6098:CONFIG_PACKAGE_luci-i18n-gecoosac-zh-cn=y
-6100:CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
-6137:CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
-6175:CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
-6212:CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
-6250:CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
-6252:CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-cn=y
-7127:# CONFIG_PACKAGE_hostapd is not set
-7128:# CONFIG_PACKAGE_hostapd-basic is not set
-7129:# CONFIG_PACKAGE_hostapd-basic-mbedtls is not set
-7130:# CONFIG_PACKAGE_hostapd-basic-openssl is not set
-7131:# CONFIG_PACKAGE_hostapd-basic-wolfssl is not set
-7132:CONFIG_PACKAGE_hostapd-common=m
-7133:# CONFIG_PACKAGE_hostapd-mbedtls is not set
-7134:# CONFIG_PACKAGE_hostapd-mini is not set
-7135:# CONFIG_PACKAGE_hostapd-openssl is not set
-7136:# CONFIG_PACKAGE_hostapd-utils is not set
-7137:# CONFIG_PACKAGE_hostapd-wolfssl is not set
-7160:# CONFIG_PACKAGE_wpad is not set
-7161:# CONFIG_PACKAGE_wpad-basic is not set
-7162:# CONFIG_PACKAGE_wpad-basic-mbedtls is not set
-7163:# CONFIG_PACKAGE_wpad-basic-openssl is not set
-7164:# CONFIG_PACKAGE_wpad-basic-wolfssl is not set
-7165:# CONFIG_PACKAGE_wpad-mbedtls is not set
-7166:# CONFIG_PACKAGE_wpad-mesh-mbedtls is not set
-7167:# CONFIG_PACKAGE_wpad-mesh-openssl is not set
-7168:# CONFIG_PACKAGE_wpad-mesh-wolfssl is not set
-7169:# CONFIG_PACKAGE_wpad-mini is not set
-7170:CONFIG_PACKAGE_wpad-openssl=m
-7171:# CONFIG_PACKAGE_wpad-wolfssl is not set
-7316:CONFIG_PACKAGE_lucky=y
-8419:CONFIG_PACKAGE_usbids=y
-8420:CONFIG_PACKAGE_usbutils=y
---- total .config lines: 8549 ---
+6136:CONFIG_PACKAGE_luci-i18n-irqbalance-zh-cn=y
+6138:CONFIG_PACKAGE_luci-i18n-lucky-zh-cn=y
+6175:CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
+6213:CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
+6250:CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
+6288:CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
+6290:CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-cn=y
+7165:# CONFIG_PACKAGE_hostapd is not set
+7166:# CONFIG_PACKAGE_hostapd-basic is not set
+7167:# CONFIG_PACKAGE_hostapd-basic-mbedtls is not set
+7168:# CONFIG_PACKAGE_hostapd-basic-openssl is not set
+7169:# CONFIG_PACKAGE_hostapd-basic-wolfssl is not set
+7170:CONFIG_PACKAGE_hostapd-common=m
+7171:# CONFIG_PACKAGE_hostapd-mbedtls is not set
+7172:# CONFIG_PACKAGE_hostapd-mini is not set
+7173:# CONFIG_PACKAGE_hostapd-openssl is not set
+7174:# CONFIG_PACKAGE_hostapd-utils is not set
+7175:# CONFIG_PACKAGE_hostapd-wolfssl is not set
+7198:# CONFIG_PACKAGE_wpad is not set
+7199:# CONFIG_PACKAGE_wpad-basic is not set
+7200:# CONFIG_PACKAGE_wpad-basic-mbedtls is not set
+7201:# CONFIG_PACKAGE_wpad-basic-openssl is not set
+7202:# CONFIG_PACKAGE_wpad-basic-wolfssl is not set
+7203:# CONFIG_PACKAGE_wpad-mbedtls is not set
+7204:# CONFIG_PACKAGE_wpad-mesh-mbedtls is not set
+7205:# CONFIG_PACKAGE_wpad-mesh-openssl is not set
+7206:# CONFIG_PACKAGE_wpad-mesh-wolfssl is not set
+7207:# CONFIG_PACKAGE_wpad-mini is not set
+7208:CONFIG_PACKAGE_wpad-openssl=m
+7209:# CONFIG_PACKAGE_wpad-wolfssl is not set
+7354:CONFIG_PACKAGE_lucky=y
+8457:CONFIG_PACKAGE_usbids=y
+8458:CONFIG_PACKAGE_usbutils=y
+--- total .config lines: 8587 ---
 
 ########## 7. MANIFEST: WIFI / i18n / LUCKY / OPENCLASH AUDIT ##########
 [wifi-related packages in manifest]
@@ -782,6 +793,7 @@ luci-i18n-base-zh-cn - 26.328.11195~289da3f
 luci-i18n-cpufreq-zh-cn - 26.328.11195~289da3f
 luci-i18n-firewall-zh-cn - 26.328.11195~289da3f
 luci-i18n-gecoosac-zh-cn - 26.256.11253~2c40673
+luci-i18n-irqbalance-zh-cn - 26.328.11195~289da3f
 luci-i18n-lucky-zh-cn - 26.308.05975~b07f65c
 luci-i18n-nlbwmon-zh-cn - 26.328.11195~289da3f
 luci-i18n-package-manager-zh-cn - 26.328.11195~289da3f
@@ -835,18 +847,20 @@ kmod-usb-storage-extras - 6.12.118-r1
 kmod-usb-storage-uas - 6.12.118-r1
 kmod-usb-xhci-hcd - 6.12.118-r1
 kmod-usb3 - 6.12.118-r1
+libnl-nss - 13.0.2024.11.27~7233e22-r2
 libopenssl-conf - 3.5.9-r1
 libopenssl3 - 3.5.9-r1
 libustream-openssl20201210 - 2026.03.01~99f1c0db-r1
 nss-eip-firmware - 2.5.7-r1
 nss-firmware - 2025.05.01-r1
 nss-firmware-ipq60xx - 2025.05.01-r1
+nssinfo - 13.0.2024.11.27~7233e22-r2
 openssh-sftp-server - 10.6_p2-r1
 openssl-util - 3.5.9-r1
 usbutils - 019-r1
 
 ########## 8. FIRMWARE FILE IDENTIFICATION ##########
---- libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin declared_size=52848891 actual_size=52848891
+--- libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin declared_size=52920571 actual_size=52920571
 /tmp/art/libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin: POSIX tar archive (GNU)
  73 79 73 75 70 67 72 61 64 65 2d 7a 6e 5f 6d 32
 --- libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi declared_size=54919168 actual_size=54919168
@@ -858,17 +872,17 @@ usbutils - 019-r1
 drwxr-xr-x 0/0               0 2026-12-01 00:23 sysupgrade-zn_m2/
 -rw-r--r-- 0/0              12 2026-12-01 00:23 sysupgrade-zn_m2/CONTROL
 -rw-r--r-- 0/0         5584700 2026-12-01 00:23 sysupgrade-zn_m2/kernel
--rw-r--r-- 0/0        47256576 2026-12-01 00:23 sysupgrade-zn_m2/root
+-rw-r--r-- 0/0        47327232 2026-12-01 00:23 sysupgrade-zn_m2/root
 [extracted files]
 /tmp/sysex/sysupgrade-zn_m2/CONTROL 12 bytes
-/tmp/sysex/sysupgrade-zn_m2/root 47256576 bytes
+/tmp/sysex/sysupgrade-zn_m2/root 47327232 bytes
 /tmp/sysex/sysupgrade-zn_m2/kernel 5584700 bytes
 [CONTROL / metadata]
 --- /tmp/sysex/sysupgrade-zn_m2/CONTROL
 BOARD=zn_m2
 
 [rootfs: wifi drivers, lucky, openclash, aurora, usb modules]
-rootfs_entries=2773
+rootfs_entries=2793
 -rw------- root/root               429 2026-12-01 00:23 squashfs-root/etc/config/gecoosac
 -rw------- root/root               144 2026-12-01 00:23 squashfs-root/etc/config/lucky
 -rw-r--r-- root/root              7872 2026-12-01 00:23 squashfs-root/etc/config/openclash
@@ -1503,7 +1517,7 @@ config lucky
 /etc/aurora/device.key
 /etc/aurora/device.hash
 
-[zh-cn i18n uci-defaults count] 11
+[zh-cn i18n uci-defaults count] 12
 [wireless config exists?] NO
 [wifi .ko files in rootfs] 0
 [lucky startup script]
@@ -1563,6 +1577,7 @@ start_instance() {
 /tmp/sq/etc/uci-defaults/luci-i18n-gecoosac-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
 /tmp/sq/etc/uci-defaults/luci-i18n-base-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
 /tmp/sq/etc/uci-defaults/luci-i18n-aurora-config-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
+/tmp/sq/etc/uci-defaults/luci-i18n-irqbalance-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
 /tmp/sq/etc/uci-defaults/luci-i18n-nlbwmon-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
 /tmp/sq/etc/uci-defaults/luci-i18n-ttyd-zh-cn:1:uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'; uci commit luci
 [default-settings-chn package files]
@@ -1760,10 +1775,77 @@ lrwxrwxrwx 1 runner runner      6 Dec  1 00:23 /tmp/sq/usr/sbin/mkfs.ext4 -> mke
 -rwxr-xr-x 1 runner runner  45584 Dec  1 00:23 /tmp/sq/usr/sbin/mkfs.fat
 [firmware sizes]
 libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi 54919168 bytes
-libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin 52848891 bytes
+libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin 52920571 bytes
+
+########## 16. nssinfo / irqbalance / NSS PERF GUARD ##########
+[manifest: nssinfo + deps + irqbalance + LuCI]
+irqbalance - 1.9.5-r1
+kmod-qca-nss-drv-netlink - 6.12.118.11.4.0.5.2021.08.17~c4049d1-r9
+libnl-nss - 13.0.2024.11.27~7233e22-r2
+libpthread - 1.2.5-r5
+luci-app-irqbalance - 26.328.11195~289da3f
+luci-i18n-irqbalance-zh-cn - 26.328.11195~289da3f
+nssinfo - 13.0.2024.11.27~7233e22-r2
+[rootfs: nssinfo / irqbalance binaries]
+/tmp/sq/usr/sbin/irqbalance 107851 bytes
+/tmp/sq/usr/sbin/nssinfo 66769 bytes
+/tmp/sq/etc/config/irqbalance 339 bytes
+/tmp/sq/etc/init.d/irqbalance 1110 bytes
+[apk .list]
+--- nssinfo
+/usr/sbin/nssinfo
+--- libnl-nss
+/usr/lib/libnl-nss.so
+--- irqbalance
+/etc/config/irqbalance
+/etc/init.d/irqbalance
+/usr/sbin/irqbalance
+--- luci-app-irqbalance
+/usr/share/luci/menu.d/luci-app-irqbalance.json
+/usr/share/rpcd/acl.d/luci-app-irqbalance.json
+/usr/share/ucitrack/luci-app-irqbalance.json
+/www/luci-static/resources/view/irqbalance.js
+--- luci-i18n-irqbalance-zh-cn
+/etc/uci-defaults/luci-i18n-irqbalance-zh-cn
+/usr/lib/lua/luci/i18n/irqbalance.zh-cn.lmo
+[irqbalance default config: MUST stay disabled]
+config irqbalance 'irqbalance'
+	option enabled '0'
+
+	# Level at which irqbalance partitions cache domains.
+	# Default is 2 (L2$).
+	#option deepestcache '2'
+
+	# The default value is 10 seconds
+	#option interval '10'
+
+	# Specify excluded cpulist
+	#option banned_cpulist '0'
+
+	# List of IRQ's to ignore
+	#list banirq '36'
+	#list banirq '69'
+
+[irqbalance enabled value]
+	option enabled '0'
+[irqbalance init enabled?]
+3:START=90
+14:	local enabled
+16:	config_get_bool enabled irqbalance enabled 0
+17:	[ "$enabled" -gt 0 ] || return 0
+[LibWrt smp_affinity / set-irq-affinity still present]
+  PRESENT /etc/init.d/smp_affinity
+  PRESENT /etc/init.d/set-irq-affinity
+  PRESENT /sbin/cpuusage
+[smp_affinity default config]
+(missing)
+[zh-cn i18n total incl irqbalance]
+12
+[plan-out / duplicate checks]
+(none)
 [duplicate / plan-out checks]
 mtr_variants=1
 watchcat=0
 diskman=0
 wifi_driver_ko=0
-zh_cn_i18n_count=11
+zh_cn_i18n_count=12
