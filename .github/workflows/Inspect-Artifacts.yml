@@ -21,7 +21,7 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ZN-M2-NoWiFi-Custom
-        JOB_ID: '144850582452'
+        JOB_ID: '144610246375'
       run: |
         set +e
         set +o pipefail
@@ -230,33 +230,6 @@ jobs:
           for f in /tmp/art/*factory.ubi /tmp/art/*sysupgrade.bin; do
             [ -f "$f" ] && echo "$(basename "$f") $(stat -c%s "$f") bytes"
           done
-          echo
-          echo "########## 16. nssinfo / irqbalance / NSS PERF GUARD ##########"
-          echo "[manifest: nssinfo + deps + irqbalance + LuCI]"
-          grep -iE '^(nssinfo|libnl-nss|libnl-tiny|libpthread|kmod-qca-nss-drv-netlink|irqbalance|luci-app-irqbalance|luci-i18n-irqbalance-zh-cn|libintl|libiconv|glib2) ' "$M" || echo "(none)"
-          echo "[rootfs: nssinfo / irqbalance binaries]"
-          find /tmp/sq -type f \( -name 'nssinfo' -o -name 'irqbalance' \) -printf '%p %s bytes\n' 2>/dev/null
-          echo "[apk .list]"
-          for p in nssinfo libnl-nss irqbalance luci-app-irqbalance luci-i18n-irqbalance-zh-cn; do
-            f="/tmp/sq/lib/apk/packages/$p.list"
-            if [ -f "$f" ]; then echo "--- $p"; cat "$f"; else echo "--- $p (absent)"; fi
-          done
-          echo "[irqbalance default config: MUST stay disabled]"
-          cat /tmp/sq/etc/config/irqbalance 2>/dev/null || echo "(config missing)"
-          echo "[irqbalance enabled value]"
-          grep -E "option enabled" /tmp/sq/etc/config/irqbalance 2>/dev/null || echo "(no enabled option)"
-          echo "[irqbalance init enabled?]"
-          grep -nE 'START=|enabled|config_get_bool' /tmp/sq/etc/init.d/irqbalance 2>/dev/null | head -10
-          echo "[LibWrt smp_affinity / set-irq-affinity still present]"
-          for f in /etc/init.d/smp_affinity /etc/init.d/set-irq-affinity /sbin/cpuusage; do
-            test -e "/tmp/sq$f" && echo "  PRESENT $f" || echo "  ABSENT  $f"
-          done
-          echo "[smp_affinity default config]"
-          cat /tmp/sq/etc/config/smp_affinity 2>/dev/null || echo "(missing)"
-          echo "[zh-cn i18n total incl irqbalance]"
-          grep -cE '^luci-i18n-.*-zh-cn ' "$M"
-          echo "[plan-out / duplicate checks]"
-          grep -iE '^(kmod-tcp-bbr|sqm-scripts|sqm-scripts-nss|luci-app-sqm|flow-offload|luci-app-flow-offload|htop|watchcat|luci-app-diskman) ' "$M" || echo "(none)"
           echo "[duplicate / plan-out checks]"
           echo "mtr_variants=$(grep -icE '^mtr-(nojson|json) ' "$M")"
           echo "watchcat=$(grep -icE '^(watchcat|luci-app-watchcat) ' "$M")"
