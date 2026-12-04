@@ -21,7 +21,7 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ZN-M2-NoWiFi-Custom
-        JOB_ID: '144610246375'
+        JOB_ID: '144891234552'
       run: |
         set +e
         set +o pipefail
@@ -236,6 +236,40 @@ jobs:
           echo "diskman=$(grep -icE '^luci-app-diskman ' "$M")"
           echo "wifi_driver_ko=$(find /tmp/sq/lib/modules -name '*.ko' 2>/dev/null | grep -ciE 'ath|mac80211|cfg80211')"
           echo "zh_cn_i18n_count=$(grep -icE '^luci-i18n-.*-zh-cn ' "$M")"
+          echo
+          echo "########## 16. ROLLBACK BUILD: only nssinfo, irqbalance fully removed ##########"
+          echo "[manifest: nssinfo + libnl-nss MUST exist]"
+          grep -iE '^(nssinfo|libnl-nss|libnl-tiny|libncurses|kmod-qca-nss-drv-netlink) ' "$M" || echo "(none)"
+          echo "[manifest: irqbalance family MUST be absent]"
+          grep -iE '^(irqbalance|luci-app-irqbalance|luci-i18n-irqbalance-zh-cn|libintl|libiconv|glib2) ' "$M" || echo "(none)"
+          echo "[rootfs: nssinfo present]"
+          find /tmp/sq -type f -name 'nssinfo' -printf '%p %s bytes\n' 2>/dev/null
+          echo "[rootfs: irqbalance family MUST be absent]"
+          find /tmp/sq \( -path '*irqbalance*' -o -name 'irqbalance' \) -printf '%p %s bytes\n' 2>/dev/null | head -20 || echo "(none)"
+          echo "[rootfs: irqbalance config / init / lmo / apk list]"
+          for f in /tmp/sq/etc/config/irqbalance /tmp/sq/etc/init.d/irqbalance /tmp/sq/usr/sbin/irqbalance /tmp/sq/usr/lib/lua/luci/i18n/irqbalance.zh-cn.lmo /tmp/sq/lib/apk/packages/irqbalance.list /tmp/sq/lib/apk/packages/luci-app-irqbalance.list /tmp/sq/lib/apk/packages/luci-i18n-irqbalance-zh-cn.list; do
+            if [ -f "$f" ]; then echo "  PRESENT $f"; else echo "  ABSENT  $f"; fi
+          done
+          echo "[zh-cn i18n count: should be 11]"
+          grep -cE '^luci-i18n-.*-zh-cn ' "$M"
+          echo "[plan-out / duplicate packages MUST be absent]"
+          grep -iE '^(kmod-tcp-bbr|sqm-scripts|sqm-scripts-nss|luci-app-sqm|kmod-sched-cake|banip|adblock|mwan3|netdata|collectd|watchcat|luci-app-watchcat|luci-app-diskman|htop|rng-tools|haveged|chrony|ntpd|lm-sensors|tc-full|tc-tiny|ss|nstat|qca-ssdk-shell) ' "$M" || echo "(none)"
+          echo "[12-requirement spot checks]"
+          echo "kernel: $(grep -iE '^kernel ' "$M")"
+          echo "nss_pkg_count=$(grep -ciE '^kmod-qca-nss|^nss-firmware|^nss-eip|^kmod-nss-ifb' "$M")"
+          echo "wifi_pkg_count=$(grep -ciE '^kmod-ath|^ath11k|^mac80211|^cfg80211|^wpad|^hostapd' "$M")"
+          echo "usb3: $(grep -iE '^kmod-usb3 ' "$M")"
+          echo "lucky: $(grep -iE '^lucky ' "$M")"
+          echo "openclash: $(grep -iE '^luci-app-openclash ' "$M")"
+          echo "aurora: $(grep -iE '^luci-theme-aurora ' "$M")"
+          echo "ttyd: $(grep -iE '^luci-app-ttyd ' "$M")"
+          echo "btop: $(grep -iE '^btop ' "$M")"
+          echo "[DTB: model / wifi disabled / q6 16MB / usb okay]"
+          grep -nE 'model = "ZN M2"|wifi@c000000|status = "disabled"|q6_region|0x0*1000000|status = "okay"' /tmp/board.dts 2>/dev/null | head -20
+          echo "[build log: real errors MUST be absent]"
+          grep -inE 'make\[[0-9]+\]: \*\*\*|ERROR: package/|failed to build|rust/host' /tmp/clean.log | head -20 || echo "(none)"
+          echo "[build log: nssinfo / lucky / q6_region lines]"
+          grep -inE 'nssinfo|q6_region ->|Lucky xiaoman version' /tmp/clean.log | head -12
         } > /tmp/audit.txt
         echo "audit_bytes=$(wc -c < /tmp/audit.txt)"
         head -c 400000 /tmp/audit.txt > /tmp/audit-final.txt
