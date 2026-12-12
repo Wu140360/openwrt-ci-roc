@@ -200,16 +200,11 @@ if grep -A8 '^define Device/zn_m2' target/linux/qualcommax/image/ipq60xx.mk | gr
 fi
 echo "zn_m2 DEVICE_PACKAGES -> empty (no WiFi)"
 
-# 默认 WebUI 主题 = Aurora（开机 uci-defaults 覆盖，避免被 default-settings 设为其它主题）
-mkdir -p files/etc/uci-defaults
-cat > files/etc/uci-defaults/99-znm2-aurora <<'EOF'
-#!/bin/sh
-uci -q set luci.main.mediaurlbase=/luci-static/aurora
-uci -q commit luci
-exit 0
-EOF
-chmod +x files/etc/uci-defaults/99-znm2-aurora
-echo "default LuCI theme -> Aurora"
+# 默认 WebUI 主题 = Aurora：由 eamonxg/luci-theme-aurora 自带的
+# root/etc/uci-defaults/30_luci-theme-aurora 设置 luci.themes.Aurora 与
+# luci.main.mediaurlbase；本脚本不重复注入 uci-defaults，避免无条件覆盖
+# 主题包的 PKG_UPGRADE 判断与 luci-app-aurora-config 的默认行为。
+# 仅启用 Aurora、不启用 Argon，Aurora 即为唯一主题。
 
 # 调节IPQ60XX的1.5GHz频率电压(从0.9375V提高到0.95V，过低可能导致不稳定，过高可能增加功耗和发热，具体数值需要根据实际情况调整)
 # sed -i 's/opp-microvolt = <937500>;/opp-microvolt = <950000>;/' target/linux/qualcommax/patches-6.12/0038-v6.16-arm64-dts-qcom-ipq6018-add-1.5GHz-CPU-Frequency.patch
