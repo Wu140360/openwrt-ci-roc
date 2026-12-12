@@ -145,17 +145,71 @@ sed -i "s#_('Firmware Version'), (L\.isObject(boardinfo\.release) ? boardinfo\.r
                 ? boardinfo.release.description + ' / '\n \
                 : '') + (luciversion || '') + ' / ',\n \
             E('a', {\n \
-                href: 'https://github.com/laipeng668/openwrt-ci-roc/releases',\n \
+                href: 'https://github.com/Wu140360/openwrt-ci-roc/releases',\n \
                 target: '_blank',\n \
                 rel: 'noopener noreferrer'\n \
                 }, [ 'Built by Roc $(date "+%Y-%m-%d %H:%M:%S")' ])\n \
             ]),#" "$luci_system_js"
 
-# 调整NSS驱动q6_region内存区域预留大小（ipq6018.dtsi默认预留85MB，ipq6018-512m.dtsi默认预留55MB，带WiFi必须至少预留54MB，以下分别是改成预留16MB、32MB、64MB和96MB）
-# sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x01000000>/' target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi
-# sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x02000000>/' target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi
-# sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x04000000>/' target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi
-# sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x06000000>/' target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi
+# 调整NSS驱动q6_region内存区域预留大小（ipq6018.dtsi默认85MB，ipq6018-512m.dtsi默认55MB，带WiFi至少54MB）
+# 本固件完全无WiFi，取仓库给出的最小值 16MB=0x01000000；需要更大余量时改为
+# 0x02000000(32MB) / 0x04000000(64MB) / 0x06000000(96MB)。
+q6_dtsi="target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi"
+sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x01000000>/' "$q6_dtsi"
+grep -q 'reg = <0x0 0x4ab00000 0x0 0x01000000>' "$q6_dtsi" || {
+  echo "Error: q6_region shrink failed: $q6_dtsi" >&2
+  exit 1
+}
+echo "q6_region -> 16MB (no WiFi)"
+
+# 完全不要 WiFi：关闭 zn_m2 设备树里已启用的 &wifi 节点
+m2_dts="target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6000-m2.dts"
+if grep -q '^&wifi {' "$m2_dts"; then
+  sed -i '/^&wifi {/,/^};/ s/status = "okay"/status = "disabled"/' "$m2_dts"
+  grep -A4 '^&wifi {' "$m2_dts" | grep -q 'status = "disabled"' || {
+    echo "Error: failed to disable &wifi node in $m2_dts" >&2
+    exit 1
+  }
+  echo "wifi DT node -> disabled"
+else
+  echo "::warning::&wifi node not found in $m2_dts; WiFi packages are still excluded by config"
+fi
+
+# 从 target 级 DEFAULT_PACKAGES 裁掉 WiFi 与 NSS-WiFi 模块，避免 make defconfig 再设成 =m；
+# 其余 kmod-qca-nss-drv-* / kmod-qca-nss-ecm / kmod-qca-nss-dp / kmod-nss-ifb 全部保留（满血 NSS）
+qualcommax_makefile="target/linux/qualcommax/Makefile"
+python3 - "$qualcommax_makefile" <<'PY'
+import re, sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+rm = ["wpad-openssl", "kmod-ath11k", "kmod-ath11k-ahb", "kmod-ath11k-pci", "kmod-qca-nss-drv-wifi-meshmgr"]
+for k in rm:
+    s = re.sub(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', '', s)
+open(p, 'w', encoding='utf-8').write(s)
+for k in rm:
+    if re.search(r'(?<![\w-])' + re.escape(k) + r'(?![\w-])', s):
+        raise SystemExit("Error: default package still present: " + k)
+print("DEFAULT_PACKAGES: WiFi / NSS-WiFi entries stripped")
+PY
+
+# 清空 zn_m2 机型包列表里的 ipq-wifi-zn_m2（设备配置里也用 -ipq-wifi-zn_m2 兜底）
+sed -i '/^define Device\/zn_m2/,/^endef/ s/DEVICE_PACKAGES := ipq-wifi-zn_m2/DEVICE_PACKAGES :=/' target/linux/qualcommax/image/ipq60xx.mk
+if grep -A8 '^define Device/zn_m2' target/linux/qualcommax/image/ipq60xx.mk | grep -q 'ipq-wifi-zn_m2'; then
+  echo "Error: zn_m2 DEVICE_PACKAGES still contains ipq-wifi-zn_m2" >&2
+  exit 1
+fi
+echo "zn_m2 DEVICE_PACKAGES -> empty (no WiFi)"
+
+# 默认 WebUI 主题 = Aurora（开机 uci-defaults 覆盖，避免被 default-settings 设为其它主题）
+mkdir -p files/etc/uci-defaults
+cat > files/etc/uci-defaults/99-znm2-aurora <<'EOF'
+#!/bin/sh
+uci -q set luci.main.mediaurlbase=/luci-static/aurora
+uci -q commit luci
+exit 0
+EOF
+chmod +x files/etc/uci-defaults/99-znm2-aurora
+echo "default LuCI theme -> Aurora"
 
 # 调节IPQ60XX的1.5GHz频率电压(从0.9375V提高到0.95V，过低可能导致不稳定，过高可能增加功耗和发热，具体数值需要根据实际情况调整)
 # sed -i 's/opp-microvolt = <937500>;/opp-microvolt = <950000>;/' target/linux/qualcommax/patches-6.12/0038-v6.16-arm64-dts-qcom-ipq6018-add-1.5GHz-CPU-Frequency.patch
@@ -191,6 +245,9 @@ git_sparse_clone() {
 }
 
 # Aria2 & nginx & Go & DDNS & frp & UPnP & Wol
+# 保留仓库原有的 golang 覆盖：laipeng668/packages@master 为 Go 1.27，
+# 与 mosdns v5 官方构建（go1.27 SDK）、nikki 的 mihomo/yq 等 Go 源码包一致，
+# 避免用 feed 自带的 Go 1.26 编译失败。golang/host 只参与编译，不进入固件。
 rm -rf feeds/packages/lang/golang
 git_sparse_clone master https://github.com/laipeng668/packages lang/golang
 mv package/golang feeds/packages/lang/golang
@@ -288,6 +345,103 @@ fi
 
 if package_enabled luci-app-lucky lucky; then
   clone_repository https://github.com/gdy666/luci-app-lucky main package/luci-app-lucky
+
+  # Lucky「小满」不在本仓库及上游源码里（上游 lucky/Makefile 为标准版 3.5.0）。
+  # 每次构建从 https://release.66666.host/ 动态解析最新稳定版（排除 beta/测试版），
+  # 下载 arm64 小满 tar.gz，改写 lucky/Makefile；不写死 3.8.1，后续自动跟进。
+  # 可用 workflow 输入 lucky_version 指定版本；auto 为自动。
+  lucky_makefile="package/luci-app-lucky/lucky/Makefile"
+  mkdir -p dl
+
+  resolve_lucky_versions() {
+    curl -fsSL --retry 3 --retry-delay 3 --max-time 60 https://release.66666.host/ | \
+      python3 -c '
+import re, sys
+v = set(re.findall(r"v([0-9]+\.[0-9]+\.[0-9]+)(?![0-9A-Za-z])", sys.stdin.read()))
+for x in sorted(v, key=lambda s: [int(i) for i in s.split(".")], reverse=True):
+    print(x)
+'
+  }
+
+  LUCKY_VERSION="${LUCKY_VERSION:-auto}"
+  if [ -z "$LUCKY_VERSION" ] || [ "$LUCKY_VERSION" = "auto" ]; then
+    mapfile -t lucky_candidates < <(resolve_lucky_versions)
+  else
+    lucky_candidates=("$LUCKY_VERSION")
+  fi
+  if [ "${#lucky_candidates[@]}" -eq 0 ]; then
+    echo "Error: cannot resolve Lucky version list from release.66666.host" >&2
+    exit 1
+  fi
+
+  lucky_version=""
+  lucky_tarball=""
+  for v in "${lucky_candidates[@]}"; do
+    tarball="lucky_${v}_Linux_arm64_xiaoman.tar.gz"
+    url="https://release.66666.host/v${v}/${v}_xiaoman/${tarball}"
+    echo "Lucky xiaoman candidate: $url"
+    if curl -fL --retry 2 --retry-delay 3 --max-time 300 -o "dl/$tarball" "$url"; then
+      lucky_version="$v"
+      lucky_tarball="$tarball"
+      break
+    fi
+    rm -f "dl/$tarball"
+  done
+  if [ -z "$lucky_version" ]; then
+    echo "Error: no downloadable Lucky xiaoman release found" >&2
+    exit 1
+  fi
+  echo "Lucky xiaoman version: $lucky_version"
+
+  # 校验文件与二进制同目录；取到 64 位 sha256 就本地核对，否则 PKG_HASH:=skip
+  lucky_hash=""
+  if curl -fsSL --retry 2 --max-time 60 -o "dl/lucky_${lucky_version}_checksums.txt" \
+      "https://release.66666.host/v${lucky_version}/${lucky_version}_xiaoman/checksums.txt"; then
+    lucky_hash="$(grep -F "$lucky_tarball" "dl/lucky_${lucky_version}_checksums.txt" | grep -oE '[0-9a-fA-F]{64}' | head -n 1 || true)"
+  fi
+  if [ -n "$lucky_hash" ]; then
+    echo "${lucky_hash}  dl/${lucky_tarball}" | sha256sum -c - || {
+      echo "Error: Lucky xiaoman tarball checksum mismatch" >&2
+      exit 1
+    }
+    echo "Lucky xiaoman sha256 verified: $lucky_hash"
+  else
+    echo "::warning::Lucky xiaoman checksums.txt unavailable; PKG_HASH will be skip"
+  fi
+
+  LUCKY_VERSION_VALUE="$lucky_version" LUCKY_HASH_VALUE="${lucky_hash:-skip}" \
+    python3 - "$lucky_makefile" <<'PYEOF'
+import os, re, sys
+p = sys.argv[1]
+version = os.environ["LUCKY_VERSION_VALUE"]
+hash_value = os.environ["LUCKY_HASH_VALUE"]
+with open(p, "r", encoding="utf-8") as f:
+    text = f.read()
+text = re.sub(r"^PKG_VERSION:=.*$", "PKG_VERSION:=" + version, text, flags=re.M)
+text = re.sub(r"^PKG_SOURCE:=.*$", "PKG_SOURCE:=lucky_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_xiaoman.tar.gz", text, flags=re.M)
+text = re.sub(r"^PKG_SOURCE_URL:=.*$", "PKG_SOURCE_URL:=https://release.66666.host/v$(PKG_VERSION)/$(PKG_VERSION)_xiaoman", text, flags=re.M)
+text = re.sub(r"^PKG_HASH:=.*$", "PKG_HASH:=" + hash_value, text, flags=re.M)
+with open(p, "w", encoding="utf-8") as f:
+    f.write(text)
+PYEOF
+  grep -q '_xiaoman.tar.gz' "$lucky_makefile" || {
+    echo "Error: Lucky xiaoman Makefile patch failed" >&2
+    exit 1
+  }
+  echo "Lucky Makefile -> xiaoman $lucky_version (dynamic)"
+
+  # 配套软件包：release.66666.host/v<版本>/apk/ 提供 luci-app-lucky-*.apk 与
+  # luci-i18n-lucky-zh-cn-*.apk，apk/xiaoman/aarch64_cortex-a53/ 提供小满 lucky-*.apk。
+  # 本固件不混装预编译 apk（会与源码包重复），但动态核验配套包可用，且版本不写死。
+  companion_list="$(curl -fsSL --retry 2 --max-time 60 "https://release.66666.host/v${lucky_version}/apk/" || true)"
+  if printf '%s' "$companion_list" | grep -qE 'luci-app-lucky.*\.apk|luci-i18n-lucky-zh-cn.*\.apk'; then
+    echo "Lucky companion apk packages verified at https://release.66666.host/v${lucky_version}/apk/"
+  else
+    echo "::warning::Lucky companion apk listing unavailable; source-built LuCI packages are used"
+  fi
+  curl -fsSL --retry 2 --max-time 60 -o /dev/null \
+    "https://release.66666.host/v${lucky_version}/apk/xiaoman/aarch64_cortex-a53/" || \
+    echo "::warning::Lucky xiaoman apk directory unreachable; tar.gz from ${lucky_version}_xiaoman is used"
 fi
 
 if package_enabled luci-app-wechatpush; then
@@ -307,6 +461,34 @@ fi
 if package_enabled luci-app-athena-led luci-i18n-athena-led-zh-cn; then
   clone_repository https://github.com/NONGFAH/luci-app-athena-led main package/luci-app-athena-led
   chmod +x package/luci-app-athena-led/root/etc/init.d/athena_led package/luci-app-athena-led/root/usr/sbin/athena-led
+fi
+
+### mosdns（官方 sbwml/luci-app-mosdns v5，每次构建取分支最新提交）###
+# 该仓库根目录直接带 luci-app-mosdns / mosdns / geo2txt 三个包目录；
+# v2ray-geoip / v2ray-geosite 由 immortalwrt/packages@openwrt-25.12 的 net/v2ray-geodata 提供。
+if package_enabled luci-app-mosdns mosdns; then
+  clone_repository https://github.com/sbwml/luci-app-mosdns v5 package/mosdns-src
+  for d in luci-app-mosdns mosdns geo2txt; do
+    rm -rf "package/$d"
+    mv "package/mosdns-src/$d" "package/$d"
+  done
+  rm -rf package/mosdns-src
+fi
+
+### Nikki（官方 nikkinikki-org/OpenWrt-nikki main，作为 feed 拉取最新）###
+# 官方 README 的编译方式就是 src-git 加到 feeds.conf.default；此处 clone 到 feeds/nikki，
+# 末尾的 `feeds update -i -a` 会重建该 feed 索引，`feeds install -a` 安装其包定义。
+# nikki 依赖的 +mihomo 由同 feed 的 mihomo-meta（PROVIDES:=mihomo，DEFAULT_VARIANT:=1）满足。
+if package_enabled luci-app-nikki nikki; then
+  if ! grep -q '^src-git nikki ' feeds.conf.default; then
+    echo 'src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main' >> feeds.conf.default
+  fi
+  clone_repository https://github.com/nikkinikki-org/OpenWrt-nikki main feeds/nikki
+fi
+
+### hostupdater（官方 GxxkX/hostupdater main，自带 LuCI 页面与 zh-cn 语言包）###
+if package_enabled hostupdater; then
+  clone_repository https://github.com/GxxkX/hostupdater main package/hostupdater
 fi
 
 ### PassWall & OpenClash ###
