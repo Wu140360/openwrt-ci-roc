@@ -459,8 +459,13 @@ if package_enabled luci-app-athena-led luci-i18n-athena-led-zh-cn; then
 fi
 
 ### mosdns（官方 sbwml/luci-app-mosdns v5，每次构建取分支最新提交）###
-# 该仓库根目录直接带 luci-app-mosdns / mosdns / geo2txt 三个包目录；
-# v2ray-geoip / v2ray-geosite 由 immortalwrt/packages@openwrt-25.12 的 net/v2ray-geodata 提供。
+# 该仓库根目录直接带 luci-app-mosdns / mosdns / geo2txt 三个包目录。
+# geo 规则库（v2ray-geoip / v2ray-geosite，来自 immortalwrt/packages 的 net/v2ray-geodata）
+# 不编译进固件：数据经常更新，固件内旧版 .dat 纯占空间。官方 luci-app-mosdns 的
+# LUCI_DEPENDS 用 + 强选这两个包，必须在此去掉，否则 make defconfig 会重新选中。
+# 运行时由 mosdns 的 geo_auto_update（cron 调 /usr/share/mosdns/mosdns.uc update）
+# 从 Loyalsoldier 的 latest release 下载 geoip.dat / geosite.dat 到 /usr/share/v2ray，
+# 再用保留的 geo2txt 解包成 /var/mosdns/*.txt 供 mosdns.json 引用；不改任何 UCI 默认值。
 if package_enabled luci-app-mosdns mosdns; then
   clone_repository https://github.com/sbwml/luci-app-mosdns v5 package/mosdns-src
   for d in luci-app-mosdns mosdns geo2txt; do
@@ -468,6 +473,18 @@ if package_enabled luci-app-mosdns mosdns; then
     mv "package/mosdns-src/$d" "package/$d"
   done
   rm -rf package/mosdns-src
+
+  mosdns_luci_makefile="package/luci-app-mosdns/Makefile"
+  sed -i -E 's/ \+v2ray-geoip \+v2ray-geosite//' "$mosdns_luci_makefile"
+  if grep -qE '\+v2ray-geoip|\+v2ray-geosite' "$mosdns_luci_makefile"; then
+    echo "Error: failed to strip v2ray-geodata depends from $mosdns_luci_makefile" >&2
+    exit 1
+  fi
+  grep -q 'LUCI_DEPENDS:=+mosdns +uclient-fetch +geo2txt +ucode' "$mosdns_luci_makefile" || {
+    echo "Error: unexpected luci-app-mosdns LUCI_DEPENDS in $mosdns_luci_makefile" >&2
+    exit 1
+  }
+  echo "luci-app-mosdns LUCI_DEPENDS -> v2ray-geoip/geosite removed (geo data fetched at runtime)"
 fi
 
 ### Nikki（官方 nikkinikki-org/OpenWrt-nikki main，作为 feed 拉取最新）###
