@@ -497,16 +497,24 @@ if package_enabled luci-app-nikki nikki; then
   fi
   clone_repository https://github.com/nikkinikki-org/OpenWrt-nikki main feeds/nikki
 
-  ### geo 单一数据源：把 mosdns 下载到 /usr/share/v2ray 的 .dat 引用给 Nikki ###
-  # mihomo 由 nikki.init 以 `-d /etc/nikki/run` 启动（HOME_DIR=/etc/nikki、RUN_DIR=$HOME_DIR/run），
-  # geodata 文件名按大小写不敏感匹配 GeoSite.dat / GeoIP.dat，缺失时按 geox-url 自行下载。
-  # 这里在构建期只放两个只读符号链接与一个空目录（base-files/files 会被 $(CP) ./files/* $(1)/
-  # 复制进 rootfs，cp -fpR 保留 symlink），不写任何 UCI 默认值、不把 .dat 数据打进固件。
-  # 于是 mihomo 直接读 mosdns 运行时下载的那一份，无需再下自己的 geosite.dat / geoip.dat。
+  ### geo 单一数据源：Nikki 默认 DAT 格式 + 读取目录改到 mosdns 的 /usr/share/v2ray ###
+  # (1) 默认 DAT：官方 mixin.uc 用 nikki.mixin.geoip_format 生成 geodata-mode（'dat' -> true），
+  #     mihomo 经 hub/executor.updateGeneral -> geodata.SetGeodataMode 后由 InitGeoIP 走 dat 分支。
+  #     直接在包内默认配置 nikki.conf 的 mixin 段插一行，不用 uci-defaults 运行时覆盖；
+  #     /etc/config/nikki 在 conffiles 里，用户后续可在 LuCI 改回 mmdb，sysupgrade 保留配置不覆盖。
+  # (2) 目录级引用：mihomo 的 geodata 路径固定在 `-d` 指定的 homeDir（nikki.init 用 RUN_DIR，
+  #     同时也是 config.yaml / providers 所在），Config 里没有独立 geodata 目录项；硬改 -d 会
+  #     连带搬走运行目录并破坏 nikki 包的 INSTALL_DIR，故不动 Nikki 结构，改为把
+  #     /usr/share/v2ray 变成 mihomo 可直接读的 geo 库目录（目录内放大小写别名），
+  #     Nikki 侧两个链接指到该目录内的同名文件。mihomo 的 GeoSite()/GeoIP() 用 EqualFold
+  #     匹配文件名，实际上即便直接以该目录为 home 也能命中小写文件。
+  #     链接与空目录都放 package/base-files/files，由 base-files 的 $(CP) ./files/* $(1)/
+  #     （CP:=cp -fpR，保留 symlink）复制进 rootfs；不带任何 .dat 数据进固件。
   if package_enabled luci-app-mosdns mosdns; then
     nikki_include="feeds/nikki/nikki/files/scripts/include.sh"
     nikki_init="feeds/nikki/nikki/files/nikki.init"
     nikki_mixin_uc="feeds/nikki/nikki/files/ucode/mixin.uc"
+    nikki_conf="feeds/nikki/nikki/files/nikki.conf"
     mosdns_uc="package/luci-app-mosdns/root/usr/share/mosdns/mosdns.uc"
     grep -qF 'HOME_DIR="/etc/nikki"' "$nikki_include" || {
       echo "Error: nikki HOME_DIR changed; geo symlink target invalid" >&2
@@ -520,6 +528,10 @@ if package_enabled luci-app-nikki nikki; then
       echo "Error: nikki mihomo home dir option changed; geo symlink target invalid" >&2
       exit 1
     }
+    grep -qF "config['geodata-mode'] = geoip_format == null ? null : geoip_format == 'dat'" "$nikki_mixin_uc" || {
+      echo "Error: nikki geodata-mode generation changed; DAT default needs review" >&2
+      exit 1
+    }
     grep -qF "'geox-url'" "$nikki_mixin_uc" || {
       echo "Error: nikki geox config generation changed; geo reference needs review" >&2
       exit 1
@@ -528,12 +540,37 @@ if package_enabled luci-app-nikki nikki; then
       echo "Error: mosdns geo dir changed; geo reference needs review" >&2
       exit 1
     }
+    grep -qF "config mixin 'mixin'" "$nikki_conf" || {
+      echo "Error: nikki.conf mixin section changed; DAT default insertion aborted" >&2
+      exit 1
+    }
+    if grep -q 'geoip_format' "$nikki_conf"; then
+      echo "Error: upstream nikki.conf already defines geoip_format; review before overriding" >&2
+      exit 1
+    fi
+    sed "/^config mixin 'mixin'$/a\\	option 'geoip_format' 'dat'" "$nikki_conf" > "$nikki_conf.tmp"
+    cat "$nikki_conf.tmp" > "$nikki_conf"
+    rm -f "$nikki_conf.tmp"
+    grep -qF "option 'geoip_format' 'dat'" "$nikki_conf" || {
+      echo "Error: failed to set nikki default geoip_format=dat in nikki.conf" >&2
+      exit 1
+    }
+    [ "$(grep -c 'geoip_format' "$nikki_conf")" -eq 1 ] || {
+      echo "Error: duplicate geoip_format in nikki.conf" >&2
+      exit 1
+    }
+    echo "nikki.conf -> default geoip_format=dat (geodata-mode=true, user-overridable)"
 
     files_root="package/base-files/files"
-    mkdir -p "$files_root/usr/share/v2ray" "$files_root/etc/nikki/run"
-    ln -sfn /usr/share/v2ray/geosite.dat "$files_root/etc/nikki/run/GeoSite.dat"
-    ln -sfn /usr/share/v2ray/geoip.dat "$files_root/etc/nikki/run/GeoIP.dat"
-    echo "geo single-source OK: /etc/nikki/run/{GeoSite,GeoIP}.dat -> /usr/share/v2ray/{geosite,geoip}.dat (mosdns)"
+    geo_dir="$files_root/usr/share/v2ray"
+    mkdir -p "$geo_dir" "$files_root/etc/nikki/run"
+    # /usr/share/v2ray 成为 mihomo 可直接读的 geo 库目录：大小写别名指向 mosdns 下载的小写文件
+    ln -sfn geosite.dat "$geo_dir/GeoSite.dat"
+    ln -sfn geoip.dat "$geo_dir/GeoIP.dat"
+    # Nikki 的 homeDir 仍为 /etc/nikki/run，两个链接把读取落到上面的目录
+    ln -sfn /usr/share/v2ray/GeoSite.dat "$files_root/etc/nikki/run/GeoSite.dat"
+    ln -sfn /usr/share/v2ray/GeoIP.dat "$files_root/etc/nikki/run/GeoIP.dat"
+    echo "geo single-source OK: nikki -> /usr/share/v2ray/{GeoSite,GeoIP}.dat -> {geosite,geoip}.dat (mosdns)"
   fi
 fi
 

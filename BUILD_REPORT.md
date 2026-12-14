@@ -4,7 +4,7 @@
 - **源码仓库**：`laipeng668/LibWrt` `25.12-nss`（已拉取并阅读 `feeds.conf.default`、`target/linux/qualcommax/*`、`scripts/feeds` 等）
 - **编译工作流**：`.github/workflows/ZN-M2-NoWiFi-Custom.yml`，仅 `workflow_dispatch`，**push 不会触发编译**
 - **Release Tag / 产物前缀**：`ZN-M2-NoWiFi-FullNSS`
-- **当前状态**：本分支此前已编译并核查三版产物（现 Release `ZN-M2-NoWiFi-FullNSS`）；本轮按追加需求做「geo 单一数据源引用给 Nikki」改动，**本轮未触发编译**，改后需重新编译才生效。
+- **当前状态**：本分支此前已编译并核查三版产物（现 Release `ZN-M2-NoWiFi-FullNSS`）；本轮按追加需求完成「Nikki 默认 DAT 格式 + geo 读取目录改到 /usr/share/v2ray」改动，**本轮未触发编译**，改后需重新编译才生效。
 
 ---
 
@@ -89,7 +89,7 @@
 - 新增：`configs/ZN-M2.NoWiFi.config`、`.github/workflows/ZN-M2-NoWiFi-Custom.yml`、`BUILD_REPORT.md`
 - 修改：`configs/General.config`、`scripts/Roc-script.sh`、`.github/workflows/Build-OpenWrt.yml`（仅增加 `lucky_version` 输入透传）、`README.md`
 - 删除：其它机型/软件包配置与工作流、`scripts/SDK-script.sh`
-- 关键脚本动作：默认 IP `192.168.2.1`、hostname `Roc`、q6_region→16MB、`&wifi` 禁用、`DEFAULT_PACKAGES` 去 WiFi、`Device/zn_m2` 包清空、Aurora 由主题包自带 uci-defaults 设为默认、golang 覆盖、mosdns LUCI_DEPENDS 去掉 geo 数据库强依赖、**Nikki geo 符号链接与 5 条只读校验**、mosdns/Nikki/hostupdater 官方源拉取、Lucky 小满动态版本与配套包核验、feeds 索引重建与安装。
+- 关键脚本动作：默认 IP `192.168.2.1`、hostname `Roc`、q6_region→16MB、`&wifi` 禁用、`DEFAULT_PACKAGES` 去 WiFi、`Device/zn_m2` 包清空、Aurora 由主题包自带 uci-defaults 设为默认、golang 覆盖、mosdns LUCI_DEPENDS 去掉 geo 数据库强依赖、**Nikki 默认 DAT（nikki.conf 插入 geoip_format=dat）+ 目录级 geo 引用与 7 条上游只读校验**、mosdns/Nikki/hostupdater 官方源拉取、Lucky 小满动态版本与配套包核验、feeds 索引重建与安装。
 
 ---
 
@@ -100,40 +100,59 @@
 
 ---
 
-## 八、geo 单一数据源：把 mosdns 的 .dat 引用给 Nikki
+## 八、geo 单一数据源：Nikki 默认 DAT + 读取目录改到 mosdns 的 geo 目录
 
-**结论：Nikki 的 mihomo 不读 `/usr/share/v2ray`，也不叫 `geosite.dat`（是 `GeoSite.dat`），所以这里必须做构建期符号链接；已落地，不改任何 UCI 默认值、不把 .dat 数据打进固件。**
+**结论：Nikki 已改为默认 DAT 格式（`geodata-mode=true`），并把 geo 库读取落到 mosdns 下载目录 `/usr/share/v2ray`；两边是同一份 `.dat` 文件、同一种 v2ray protobuf 格式、同一个更新源。**
 
-### 8.1 两边差异（全部按官方源码核对）
+### 8.1 两边差异与为什么必须做引用（官方源码核对）
 
-| 环节 | mosdns（`sbwml/luci-app-mosdns@v5` 的 `mosdns.uc`） | Nikki / mihomo（`OpenWrt-nikki@main` + `MetaCubeX/mihomo@v1.19.35`） |
+| 环节 | mosdns（`sbwml/luci-app-mosdns@v5` 的 `mosdns.uc`） | Nikki / mihomo（`@main` + `MetaCubeX/mihomo@v1.19.35`） |
 |---|---|---|
-| home / 数据目录 | `v2dat_dir = '/usr/share/v2ray'`，`update_geodat` 里 `mkdir -p` | `nikki.init`: `$PROG -d "$RUN_DIR"`；`include.sh`: `HOME_DIR="/etc/nikki"`、`RUN_DIR="$HOME_DIR/run"` → homeDir = `/etc/nikki/run` |
-| 文件名 | `geosite.dat`、`geoip.dat`（小写） | `constant/path.go` 的 `GeoSite()` / `GeoIP()` 在 homeDir 里 `strings.EqualFold` 匹配 `GeoSite.dat` / `GeoIP.dat`；`MMDB()` 匹配 `Country.mmdb` / `geoip.db` / `geoip.metadb` |
-| 格式 / 模式 | v2ray protobuf dat | `geodata-mode` 默认 `false`（`utils.go` 的 `geoMode` 初值、`config.go` 的 `DefaultRawConfig`），即 **mmdb 模式**；`mixin.uc` 用 `geoip_format` 生成 `geodata-mode`（`dat` 时为 true） |
-| 下载来源 | Loyalsoldier：`v2ray-rules-dat` 的 `geosite.dat`、`geoip` 的 `geoip-only-cn-private.dat`（改名存成 `geoip.dat`） | `config.go` 默认 `geox-url`：MetaCubeX/meta-rules-dat 的 `geosite.dat`、`geoip.dat`、`geoip.metadb`、`GeoLite2-ASN.mmdb` |
-| 下载时机 | `/etc/config/mosdns` 的 `geo_auto_update`（默认 `0`），开启后 cron 调 `mosdns.uc update` | `component/geodata/init.go` 的 `InitGeoSite/InitGeoIP/InitASN`：文件不存在或 `Verify` 失败时下载；`geo-auto-update` 默认 `false`（`config.go: GeoAutoUpdate: false`），`mixin.uc` 由 `geox_auto_update` 生成 |
-| 数据口径 | `geoip.dat` = only-cn-private 变体（只有 cn / private 类别）；`geosite.dat` 为 v2ray-rules-dat 全量标签（含 `cn`、`private`、`geolocation-!cn`） | mmdb 模式用全量国家 `geoip.metadb`；dat 模式用 `geoip.dat`（全量标签） |
+| 目录 | `v2dat_dir = '/usr/share/v2ray'`，`update_geodat` 里 `mkdir -p` | `nikki.init`: `$PROG -d "$RUN_DIR"`；`include.sh`: `HOME_DIR="/etc/nikki"`、`RUN_DIR="$HOME_DIR/run"` → homeDir = `/etc/nikki/run` |
+| 文件名 | `geosite.dat`、`geoip.dat`（小写） | `constant/path.go` 的 `GeoSite()`/`GeoIP()` 在 homeDir 里 `strings.EqualFold` 匹配 **`GeoSite.dat`/`GeoIP.dat`**，并把 `GeositeName`/`GeoipName` 设为实际文件名 |
+| 模式 | v2ray protobuf dat | `geodata-mode` 默认 `false`（`utils.go` 的 `geoMode` 初值、`config.go` 的 `DefaultRawConfig`）→ **mmdb 模式**；`mixin.uc` 由 `nikki.mixin.geoip_format` 生成 `config['geodata-mode']`（`'dat'` → true） |
+| 默认下载源 | Loyalsoldier：`v2ray-rules-dat` 的 `geosite.dat`、`geoip` 的 `geoip-only-cn-private.dat`（改名存成 `geoip.dat`） | `config.go` 默认 `geox-url`：MetaCubeX/meta-rules-dat 的 `geosite.dat`/`geoip.dat`/`geoip.metadb` |
+| 下载时机 | `geo_auto_update`（默认 `0`），开启后 cron 调 `mosdns.uc update` | `component/geodata/init.go` 的 `InitGeoSite/InitGeoIP`：文件不存在或 `Verify` 失败才下载；`geo-auto-update` 默认 false |
 
-### 8.2 落地做法（构建期只读文件，不改默认设置）
+**生效链已闭环**：`nikki.conf` 的 `geoip_format=dat` → `mixin.uc` 生成 `geodata-mode: true`（`trim_all` 保留 boolean true）→ yq 合并进 `config.yaml` → `parseGeneral` → `hub/executor.updateGeneral` 的 `geodata.SetGeodataMode(general.GeodataMode)` → `InitGeoIP` 走 `GeodataMode()` 分支 → `C.Path.GeoIP()` 命中链接 → `Verify` → `LoadGeoIPMatcher("CN")` → memconservative loader 解析。
 
-`Roc-script.sh` 的 Nikki 块（且仅在 mosdns 同时启用时）执行：
+### 8.2 本轮落地（不改 Nikki 运行结构，不带 .dat 数据进固件）
+
+**(1) 默认 DAT**：`Roc-script.sh` 在克隆后的 `feeds/nikki/nikki/files/nikki.conf` 的 `config mixin 'mixin'` 段精确插入一行 `option 'geoip_format' 'dat'`，用重定向写回避免 `sed -i` 权限噪音；插入前校验上游尚未定义 `geoip_format`，插入后校验恰好 1 处。选"改包内默认配置文件"而非 uci-defaults 注入：与官方配置同源、不产生运行时覆盖脚本；`/etc/config/nikki` 在 `Package/nikki/conffiles` 里，用户后续可在 LuCI「Mixin → GeoX Config」改回 mmdb，sysupgrade 保留配置不会覆盖用户值。
+
+**(2) 读取目录改到 `/usr/share/v2ray`**：mihomo 的 geodata 路径写死在 `-d` 指定的 homeDir，Config 里**没有独立 geodata 目录项**；硬改 `-d` 会连带把 `config.yaml`、`providers/` 一起搬走，并与 `nikki` 包 Makefile 的 4 条 `$(INSTALL_DIR) .../etc/nikki/run*` 冲突（apk 目录/软链接归属冲突、订阅缓存目录缺失）。所以不动 Nikki 结构，改为在 `package/base-files/files` 下建**目录级引用**：
 
 ```
-files_root="package/base-files/files"
-mkdir -p "$files_root/usr/share/v2ray" "$files_root/etc/nikki/run"
-ln -sfn /usr/share/v2ray/geosite.dat "$files_root/etc/nikki/run/GeoSite.dat"
-ln -sfn /usr/share/v2ray/geoip.dat  "$files_root/etc/nikki/run/GeoIP.dat"
+/usr/share/v2ray/                                  空目录（mosdns 运行时下载 .dat 到这里）
+/usr/share/v2ray/GeoSite.dat -> geosite.dat        目录内相对别名
+/usr/share/v2ray/GeoIP.dat  -> geoip.dat           目录内相对别名
+/etc/nikki/run/GeoSite.dat -> /usr/share/v2ray/GeoSite.dat
+/etc/nikki/run/GeoIP.dat  -> /usr/share/v2ray/GeoIP.dat
 ```
 
-- LibWrt `package/base-files/Makefile` 的 `Package/base-files/install` 用 `$(CP) ./files/* $(1)/` 把这些文件复制进 rootfs，`CP:=cp -fpR` 保留符号链接；`/etc/nikki/run` 同时由 `nikki` 包的 `$(INSTALL_DIR)` 创建，两者合并、不互相覆盖。空目录 `/usr/share/v2ray` 让 mihomo 在 mosdns 尚未下载时也能正常写入（否则 `os.OpenFile` 找不到父目录）。
-- **没有任何 UCI 写入、没有 uci-defaults 注入、没有 .dat 数据进固件**；与上一版"geo 不编译进固件"口径完全一致。
-- 5 条只读校验：`include.sh` 的 `HOME_DIR="/etc/nikki"` 与 `RUN_DIR="$HOME_DIR/run"`、`nikki.init` 的 `-d "$RUN_DIR"`、`mixin.uc` 的 `'geox-url'`、mosdns.uc 的 `let v2dat_dir = '/usr/share/v2ray'`；任一不符报错终止，防止上游改路径后引用静默失效。已在真实上游源码副本上模拟执行，5 条全通过、链接与空目录正确生成，`bash -n` 通过。
+前两个别名把 `/usr/share/v2ray` 变成 mihomo 可直接读的 geo 库目录（因 `EqualFold`，其实直接以该目录为 home 也能命中小写文件）；后两个把 Nikki 的读取落进该目录。LibWrt `package/base-files/Makefile` 的 `$(CP) ./files/* $(1)/`（`CP:=cp -fpR`，保留 symlink）复制进 rootfs；`/etc/nikki/run` 真实目录仍由 `nikki` 包 `$(INSTALL_DIR)` 创建，两者合并无冲突。**没有 UCI 写入、没有 uci-defaults 注入、没有任何 .dat 数据进固件**，与"geo 不编译进固件"口径一致。
 
-### 8.3 实际效果与限制
+**(3) 防失配校验**：7 条上游只读校验（`HOME_DIR`、`RUN_DIR`、`-d "$RUN_DIR"`、`config['geodata-mode']` 生成式、`'geox-url'`、mosdns 的 `v2dat_dir`、`config mixin 'mixin'` 段）+ 插入后 3 重自检；任一不符报错终止。已在 main/v5/v1.19.35 真实源码副本上模拟执行：全部通过，`nikki.conf` 第 27 行正确插入、4 个链接与两个空目录正确生成、stderr 无噪音、`bash -n` 通过。
 
-1. **GeoSite.dat 立即生效**：mihomo 的 `InitGeoSite` 用 `os.Stat` 跟随软链接，文件存在则 `Verify(L... "CN")` 解析 `GeoSite.dat`（Loyalsoldier 的 v2ray protobuf 格式兼容），不再下载 MetaCubeX 版 `geosite.dat`；Nikki 默认 `nikki.conf` 的 `nameserver_policy` 用 `geosite:private,cn` / `geosite:geolocation-!cn`，这些标签 Loyalsoldier 版都有。
-2. **若 mihomo 抢在 mosdns 之前启动**：软链接目标缺失 → `downloadToPath` 会把 MetaCubeX 版数据写进 `/usr/share/v2ray/geosite.dat`（软链接本身不变）；之后 mosdns 更新时 sha256 不同会覆盖成 Loyalsoldier 版，最终收敛到单一数据源，不会破坏链接。`geo-auto-update` 默认 false，mihomo 不会定时反覆盖。
-3. **GeoIP.dat 链接按需生效**：mihomo 默认 mmdb 模式不读 `GeoIP.dat`，仍会在运行时下载 `geoip.metadb`（全量国家库）到 `/etc/nikki/run`——**不在固件内、不占 squashfs**。若想连这份也省掉、完全复用 mosdns 的 `geoip.dat`，在 LuCI「Nikki → Mixin → GeoX Config」把 **GeoIP Format 设为 DAT**（即 `nikki.mixin.geoip_format='dat'`），`mixin.uc` 会生成 `geodata-mode: true`；此时 `Verify` 读链接的 GeoIP.dat，`cn`/private 标签可用。**本轮不改这个 UCI 默认值**（保持用户"不改插件默认设置"的口径），需改用 DAT 模式请明确指示或自行在页面设置；注意 mosdns 那份是 only-cn-private 变体，`GEOIP,US` 等非 cn/private 标签在 DAT 模式下不可用。
-4. `geox_auto_update` 保持默认关：避免 mihomo 定时更新把软链接目标覆盖成 MetaCubeX 版、与 mosdns 来回覆盖。
-5. 每次 sysupgrade 后 `/usr/share/v2ray` 仍由 mosdns 重新下载，`base-files/files` 里的两个软链接随固件带过来，无需重建。
+### 8.3 两处行为变化
+
+- DAT 模式下 mihomo 不再需要 `geoip.metadb`，**运行时那份额外下载也省掉了**（上一版 mmdb 模式仍会下 `geoip.metadb` 到 overlay，虽不占 squashfs）。`InitGeoIP` 现在读链接的 `GeoIP.dat` = mosdns 的 `geoip.dat`。
+- 若 mihomo 抢在 mosdns 前启动：链接目标缺失 → `downloadToPath` 会把 MetaCubeX 版数据写进 `/usr/share/v2ray/geosite.dat`（链接本身不变），之后 mosdns 按 sha256 覆盖成 Loyalsoldier 版，最终收敛到单一数据源；`geo-auto-update` 默认 false，不会来回覆盖。
+
+---
+
+## 九、mosdns 与 Nikki 的 geo 库是否一致（逐项结论）
+
+| 维度 | 结论 | 依据 |
+|---|---|---|
+| 是否同一份文件 | ✅ **是** | 只有 `/usr/share/v2ray/geosite.dat` 与 `geoip.dat` 两份，由 mosdns `update_geodat` 下载；Nikki 通过链接读它们，`InitGeoSite/InitGeoIP` 在文件存在且 `Verify` 通过时不下载 |
+| 数据格式 | ✅ **一致** | 都是 v2ray protobuf dat。Loyalsoldier/geoip 的 CLI 输出格式就叫 `v2rayGeoIPDat`，v2ray-rules-dat 的 geosite 用同一 `router.GeoSiteList` schema；mihomo `component/geodata/memconservative/decode.go` 用 `protowire` 按 field 10（field 1 / wire 2）解析，与 MetaCubeX 自己的 dat 同格式；`memconservative` 是 mihomo 默认 loader |
+| 更新源 | ✅ **只有一处** | mosdns 的 `geo_auto_update` / `mosdns.uc update`；mihomo `geo-auto-update` 默认 false，`geox_auto_update` 未设。不会各下一份 |
+| `geosite.dat` 内容 | ✅ 同源且够用 | 两边都是 Loyalsoldier/v2ray-rules-dat latest 的 `geosite.dat`，标签体系一致；Nikki 默认 `nikki.conf` 的 `nameserver_policy` 用 `geosite:private,cn` / `geosite:geolocation-!cn`，Loyalsoldier 版都有 |
+| `geoip.dat` 内容 | ⚠️ **同一份，但是精简版** | mosdns 默认 `geoip_type=geoip-only-cn-private`，下的是 `geoip-only-cn-private.dat` 改名存成 `geoip.dat`。Loyalsoldier README 明确该变体**只含 `geoip:cn`、`geoip:cn-without-bgp`、`geoip:private`** 三个类别；而 Nikki 原生默认（MetaCubeX 全量 `geoip.dat`）含所有国家标签 |
+
+**一句话**：一致——同一份文件、同一格式、同一更新源；但相对 Nikki 原生默认的数据源，`geoip.dat` 是"精简版国家库"，`GEOIP,US` / `GEOIP,JP` / `GEOIP,IR` 等非 cn/private 类别在 DAT 模式下无命中。**默认配置不受影响**：`nikki.conf` 里没有任何 `geoip:` 规则（nameserver_policy 全用 geosite），`bypass_china_mainland_ip` 走静态 `/etc/nikki/nftables/geoip_cn.nft`，不读 dat。
+
+**若以后要全量国家库**：把 mosdns 的 `geoip_type` 从 `geoip-only-cn-private` 改成 `geoip`（Loyalsoldier 全量 `geoip.dat`），两边同时受益、仍是同一份文件；但那会改 mosdns 的默认设置，需明确指示。当前按"不改默认设置 + 单一数据源"的取舍保持精简版。
+
+**版本状态**：本轮只改配置与脚本，**未触发编译**；`zn-m2-nowifi-nss-aurora` 现有 Release `ZN-M2-NoWiFi-FullNSS`（第三版）不含 DAT 默认值与目录级引用，需重新编译才生效。触发时 `replacesArtifacts: true` 会整体替换该 Tag 资产，想保留第三版请先下载备份。
