@@ -241,8 +241,8 @@ git_sparse_clone() {
 
 # Aria2 & nginx & Go & DDNS & frp & UPnP & Wol
 # 保留仓库原有的 golang 覆盖：laipeng668/packages@master 为 Go 1.27，
-# 与 mosdns v5 官方构建（go1.27 SDK）、nikki 的 mihomo/yq 等 Go 源码包一致，
-# 避免用 feed 自带的 Go 1.26 编译失败。golang/host 只参与编译，不进入固件。
+# 与 mosdns v5 官方构建（go1.27 SDK）一致，避免用 feed 自带的 Go 1.26 编译失败。
+# golang/host 只参与编译，不进入固件。
 rm -rf feeds/packages/lang/golang
 git_sparse_clone master https://github.com/laipeng668/packages lang/golang
 mv package/golang feeds/packages/lang/golang
@@ -487,16 +487,9 @@ if package_enabled luci-app-mosdns mosdns; then
   echo "luci-app-mosdns LUCI_DEPENDS -> v2ray-geoip/geosite removed (geo data fetched at runtime)"
 fi
 
-### Nikki（官方 nikkinikki-org/OpenWrt-nikki main，作为 feed 拉取最新）###
-# 官方 README 的编译方式就是 src-git 加到 feeds.conf.default；此处 clone 到 feeds/nikki，
-# 末尾的 `feeds update -i -a` 会重建该 feed 索引，`feeds install -a` 安装其包定义。
-# nikki 依赖的 +mihomo 由同 feed 的 mihomo-meta（PROVIDES:=mihomo，DEFAULT_VARIANT:=1）满足。
-if package_enabled luci-app-nikki nikki; then
-  if ! grep -q '^src-git nikki ' feeds.conf.default; then
-    echo 'src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main' >> feeds.conf.default
-  fi
-  clone_repository https://github.com/nikkinikki-org/OpenWrt-nikki main feeds/nikki
-fi
+### Nikki feed 已随 PassWall2 替换一并移除（不再追加 src-git nikki、不再克隆 feeds/nikki）###
+# 代理改由 Openwrt-Passwall/openwrt-passwall2@main 提供；mihomo-meta / yq / nikki 及
+# luci-app-nikki / luci-i18n-nikki-zh-cn 在 General.config 中全部 =n。
 
 ### hostupdater（官方 GxxkX/hostupdater main，自带 LuCI 页面与 zh-cn 语言包）###
 if package_enabled hostupdater; then
@@ -519,6 +512,45 @@ fi
 if package_enabled luci-app-passwall2; then
   rm -rf feeds/luci/applications/luci-app-passwall2
   clone_repository https://github.com/Openwrt-Passwall/openwrt-passwall2 main package/luci-app-passwall2
+
+  pw2_makefile="package/luci-app-passwall2/Makefile"
+
+  # (1) geo 规则库与 geoview 不编译进固件：官方 LUCI_DEPENDS 用 + 强选，
+  #     写 =n 会被 make defconfig 拉回，必须在此精确删除。
+  #     geo 数据由 mosdns 运行时下载最新版；geoview 走 LuCI「App Update」在线安装。
+  sed -i -E '/^[[:space:]]*\+geoview \+v2ray-geoip \+v2ray-geosite \\$/d' "$pw2_makefile"
+  if grep -qE '\+geoview|\+v2ray-geoip|\+v2ray-geosite' "$pw2_makefile"; then
+    echo "Error: failed to strip geo depends from $pw2_makefile" >&2
+    exit 1
+  fi
+  grep -q '^LUCI_DEPENDS:=+coreutils ' "$pw2_makefile" || {
+    echo "Error: unexpected luci-app-passwall2 LUCI_DEPENDS in $pw2_makefile" >&2
+    exit 1
+  }
+  grep -qE '^[[:space:]]*\+unzip[[:space:]]*$' "$pw2_makefile" || {
+    echo "Error: luci-app-passwall2 LUCI_DEPENDS tail changed (expected +unzip)" >&2
+    exit 1
+  }
+
+  # (2) 核心（xray / sing-box）不编译进固件：Basic Core 是非 optional choice，
+  #     aarch64 默认 Basic_Core_All 且用 select 强制两个核心包；Kconfig 的 select
+  #     会覆盖 .config 里的 =n，只写配置无效，必须删掉 choice 内 4 条 select。
+  sed -i -E '/^[[:space:]]*select PACKAGE_(xray-core|sing-box)$/d' "$pw2_makefile"
+
+  # (3) LibWrt 的 nftables 包只有 nftables-json / nftables-nojson 两个变体，
+  #     没有 PACKAGE_nftables 符号；固件已由 nftables-json 提供 /usr/sbin/nft，
+  #     删掉该 select 避免 Kconfig 未定义符号，也不影响 Nftables 透明代理。
+  sed -i -E '/^[[:space:]]*select PACKAGE_nftables$/d' "$pw2_makefile"
+
+  if grep -qE '^[[:space:]]*select PACKAGE_(xray-core|sing-box|nftables)$' "$pw2_makefile"; then
+    echo "Error: failed to strip core selects from $pw2_makefile" >&2
+    exit 1
+  fi
+  grep -q 'prompt "Basic Core"' "$pw2_makefile" || {
+    echo "Error: luci-app-passwall2 Basic Core choice changed unexpectedly" >&2
+    exit 1
+  }
+  echo "luci-app-passwall2 Makefile -> geo depends + core selects removed (cores via LuCI App Update)"
 fi
 
 if package_enabled luci-app-openclash; then

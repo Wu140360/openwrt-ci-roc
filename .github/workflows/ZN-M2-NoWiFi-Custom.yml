@@ -34,6 +34,8 @@ jobs:
       release_summary: >-
         兆能 M2（zn_m2）专用无 WiFi 固件：512M 硬改内存 / 96M 大分区 U-Boot / 硬改 USB3.0。
         满血 NSS 且剔除 WiFi 部分，q6_region 缩至 16MB；Aurora 主题、全简体中文、ttyd 终端；
-        集成 mosdns、Nikki（官方 main）、hostupdater、UPnP、集客 AC、WireGuard、nlbwmon、KMS
-        与 Lucky 小满（动态最新版，不写死版本号）。仅构建 zn_m2 一种机型，功能不重复冗余。
+        集成 mosdns、PassWall2（精简，官方 main）、hostupdater、UPnP、集客 AC、WireGuard、nlbwmon、KMS
+        与 Lucky 小满（动态最新版，不写死版本号）。PassWall2 的 xray/sing-box/geoview 核心与
+        geo 规则库均不编译进固件，在 LuCI「App Update」在线安装 / mosdns 运行时更新。
+        Nikki 及其配套已全部剔除。仅构建 zn_m2 一种机型，功能不重复冗余。
         详见仓库内 BUILD_REPORT.md。
