@@ -164,6 +164,16 @@ Run `49387359143`（基于 `fc26276`）在「Load Custom Configuration」步骤�
 
 ---
 
+## 九之二、hostupdater 备份只保留最新
+
+官方 `files/usr/bin/hostupdater` 的 `backup_hosts()` 在每次 `update` / `update-source` / `backup` 时执行 `cp "$HOSTS_FILE" "$BACKUP_DIR/hosts.$(date +%Y%m%d_%H%M%S)"`，定时更新久了会在 `/etc/hostupdater/backup/` 累积大量时间戳文件。备份的是**更新前的 `/etc/hosts`**（不是订阅链接本身）。
+
+`Roc-script.sh` 的 hostupdater 克隆块内精确改写该函数：固定名 `hosts.latest` 覆盖（只保留更新前那一份）+ 清理历史 `hosts.[0-9]*` 时间戳备份；`hosts.original`（首次安装原始 hosts 备份，唯一，被 `merge_hosts`、`do_restore`、LuCI `action_status` 引用）完整保留，清理 glob 不会误伤。带前置锚点校验、改后残留校验与 `sh -n` 语法校验；已在真实源码副本上模拟并实跑 `backup_hosts` 多次：连续更新后目录恒为 `hosts.latest` + `hosts.original` 两个文件。
+
+日志文件 `/var/log/hostupdater.log` 也会持续增长，但 LuCI 已有「清空日志」按钮、且属你未提及的范围，本轮未改。
+
+---
+
 ## 十、精简掉的部分能否在 PassWall2 的 LuCI 页面按需添加
 
 **结论（已按用户指示改为不精简包，下表为最终状态）：核心 3 个仍在官方 App Update 页在线安装；5 组默认 `INCLUDE_*` 插件与 Haproxy 已随固件编译，开箱即用；两个编译期 Kconfig 开关无法在 LuCI 里补，且本方案下不需要。**
