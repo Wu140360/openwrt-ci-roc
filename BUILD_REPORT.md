@@ -18,7 +18,7 @@
 | 4 | ttyd 终端 + 配置/调试工具 | `ttyd + luci-app-ttyd + luci-i18n-ttyd-zh-cn`；工具 `tmux/btop/nano-full/curl/ca-bundle/tcpdump/iperf3/ethtool/ip-full/coremark/usbutils/lsblk/blkid/fdisk/cfdisk/sgdisk/e2fsprogs/tune2fs/fstrim/hdparm/dmesg/mtr-nojson/nssinfo`（按要求用 btop 替换 htop；`btop` 来自 `immortalwrt/packages@openwrt-25.12` 的 `admin/btop` 1.4.7，依赖 `+libstdcpp` 由构建系统自动带入） | ✅ 各包已逐一在上游 feed / LibWrt `package/utils` 中核对定义存在 |
 | 5 | Aurora 主题、全部插件有 LuCI 页、全简体中文 | `luci-theme-aurora + luci-app-aurora-config + luci-i18n-aurora-config-zh-cn`；默认主题由主题包自带 `30_luci-theme-aurora` 设置（带 `PKG_UPGRADE` 判断与 `luci.themes.Aurora` 检查），本分支不重复注入 uci-defaults；`CONFIG_LUCI_LANG_zh_Hans=y`、`zh_Hant` 关闭，`luci-i18n-base-zh-cn` 及各插件 zh-cn 语言包逐一显式开启 | ✅ 见第三节 |
 | 6 | 齐全基本网络功能 | `ppp/ppp-mod-pppoe/luci-proto-ppp/luci-proto-ipv6/odhcp6c/odhcpd-ipv6only/firewall4/dnsmasq-full/ip-full/kmod-nft-tproxy/kmod-nft-socket/kmod-tun/kmod-inet-diag/kmod-dummy/uclient-fetch/ucode` + NSS 默认包带来的 PPPoE/GRE/L2TPv2/PPTP/VXLAN/VLAN/Bridge/MAP-T/TUN6RD/TUNIPIP6/MATCH/MIRROR/IGS/Qdisc | ✅ |
-| 7 | mosdns / PassWall2（精简）/ hostupdater / upnp / 集客AC / wireguard / nlbwmon / kms / lucky 小满 | 见第三节、第八节；mosdns 官方 `v5`、PassWall2 官方 `main`（核心与 geo 不进固件）、hostupdater 官方 `main`、Lucky 小满动态最新版不写死版本号 | ✅ |
+| 7 | mosdns / PassWall2 / hostupdater / upnp / 集客AC / wireguard / nlbwmon / kms / lucky 小满 | 见第三节、第八节；mosdns 官方 `v5`、PassWall2 官方 `main`（核心与 geo 不进固件）、hostupdater 官方 `main`、Lucky 小满动态最新版不写死版本号 | ✅ |
 | 8 | 常用配置维护测试 | `luci-app-firewall`、`luci-app-package-manager`、`luci-app-cpufreq`（target 默认包）及第 4 条工具集；`iperf3/tcpdump/mtr/ethtool/coremark` 覆盖测速、抓包、路由与 CPU 基准 | ✅ |
 | 9 | 性能/稳定/降体积/不冗余/不阉割 | `CONFIG_CCACHE=y`、`zram-swap + LZ4`、`autocore`；`dnsmasq=n + dnsmasq-full=y` 去重；不编译 WiFi、不编译 PassWall（1 代）/OpenClash/Aria2/nginx/DDNS/ACME/WoL/FRP/Samba/OpenList2 等计划外或与小满重复的包；`CONFIG_RUBY_ENABLE_YJIT` 不再需要（未启用 OpenClash/ruby）；保留 `laipeng668/packages@master` 的 Go 1.27 覆盖是因为 mosdns v5 需要 Go 源码编译，非计划外添加（Nikki 的 mihomo/yq 已随 Nikki 移除） | ✅ 保留 golang/host 仅参与编译，不进固件 |
 | 10 | 剔除其它机型 | 仅 `CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_zn_m2=y`；删除 `JDCloud*.config`、`IPQ60XX.config`、`IPQ807X.config`、`x86-64.config`、`Packages.config` 及 8 个其它机型/软件包工作流、`Trigger-All-Workflows.yml`、`SDK-script.sh`；只保留 `Build-OpenWrt.yml` 与本专用工作流 | ✅ |
@@ -40,7 +40,7 @@
 | 插件 | 包与来源 | LuCI 页面 | 简体中文 |
 |---|---|---|---|
 | mosdns | `mosdns + luci-app-mosdns + geo2txt`（`sbwml/luci-app-mosdns@v5` 官方）；**`v2ray-geoip`/`v2ray-geosite` 不编译进固件**，由 mosdns 运行时下载最新版到 `/usr/share/v2ray`，`geo2txt` 解包成 `/var/mosdns/*.txt` | `luci-app-mosdns` | `luci-i18n-mosdns-zh-cn` |
-| PassWall2（精简） | `luci-app-passwall2 + luci-i18n-passwall2-zh-cn`，官方 `Openwrt-Passwall/openwrt-passwall2@main`（配套包仓库 `openwrt-passwall-packages@main`）；`Nftables_Transparent_Proxy=y` 保留透明代理，全部 `INCLUDE_*`/Haproxy/iptables 透明代理 `=n`；**xray-core / sing-box / geoview 与 geo 数据库都不编译进固件**，核心在 LuCI「App Update」在线安装 | `luci-app-passwall2`（含「App Update」页） | `luci-i18n-passwall2-zh-cn` |
+| PassWall2 | `luci-app-passwall2 + luci-i18n-passwall2-zh-cn`，官方 `Openwrt-Passwall/openwrt-passwall2@main`（配套包仓库 `openwrt-passwall-packages@main`）；**保留上游 aarch64 默认 y 的 5 组 `INCLUDE_*` 插件与 Haproxy**（包不大，留着方便使用），两个默认 n 的 Server 变体与 `Iptables_Transparent_Proxy` 保持 `=n`；`Nftables_Transparent_Proxy=y`；**xray-core / sing-box / geoview 与 geo 数据库都不编译进固件**（占体积大头），核心在 LuCI「App Update」在线安装 | `luci-app-passwall2`（含「App Update」页） | `luci-i18n-passwall2-zh-cn` |
 | hostupdater | `hostupdater`，`GxxkX/hostupdater@main` | 包内自带 LuCI 页面 | 包内 `hostupdater.zh-cn.lmo` |
 | UPnP | `miniupnpd-nftables + luci-app-upnp` | `luci-app-upnp` | `luci-i18n-upnp-zh-cn` |
 | 集客 AC | `gecoosac + luci-app-gecoosac`（`laipeng668/luci-app-gecoosac@main`） | `luci-app-gecoosac` | `luci-i18n-gecoosac-zh-cn` |
@@ -64,8 +64,8 @@
 ## 四、依赖与冲突核查
 
 - **mosdns / geo 规则库**：官方 `luci-app-mosdns` 的 `LUCI_DEPENDS` 用 `+` 强选 `v2ray-geoip`/`v2ray-geosite`，脚本在克隆后精确删掉这两个 token（并校验结果），`General.config` 同步设 `=n`，否则 `make defconfig` 会重新选中并把旧版 `.dat` 打进固件；去掉后依赖为 `+mosdns +uclient-fetch +geo2txt +ucode`（`geo2txt` 是解包工具，必须保留）。运行时 `mosdns.uc update` 从 Loyalsoldier 的 latest release 下载 `geoip.dat`/`geosite.dat`（带 sha256 校验）到 `/usr/share/v2ray`，`/etc/config/mosdns` 的 `geo_auto_update` 默认 `0` 未改动，用户按需开启或手动执行更新；`mosdns/geo2txt` 为 Go 源码包，需要 `golang/host`，故保留仓库原本的 `laipeng668/packages@master` golang 覆盖（Go 1.27，与 mosdns 官方 `release-build.yml` 使用的 `go1.27` SDK 一致）。feed 自带 Go 1.26 已核验不够用。
-- **PassWall2（精简）与核心不进固件**：官方 `luci-app-passwall2/Makefile` 的 `LUCI_DEPENDS` 用 `+` 强选 `+geoview +v2ray-geoip +v2ray-geosite`，`Basic Core` 是非 optional `choice` 且 aarch64 默认 `Basic_Core_All`，用 4 条 `select PACKAGE_xray-core / PACKAGE_sing-box` 强制选中核心；Kconfig 的 `select` 会覆盖 `.config` 里的 `=n`，比 `+` 依赖更硬，所以**只在 config 里写 `=n` 无效**。`Roc-script.sh` 在克隆后精确删除 geo 依赖整行、choice 内 4 条 select 与 `select PACKAGE_nftables`（LibWrt 无 `PACKAGE_nftables` 符号，固件已由 `nftables-json` 提供 `/usr/sbin/nft`），并做残留检查 + 期望行校验；已在真实上游 Makefile 副本上模拟执行验证四处改动全命中、Makefile 语法完好。之后 `CONFIG_PACKAGE_xray-core=n`、`sing-box=n`、`geoview=n` 与 geo 两包 `=n` 才不会被 `make defconfig` 拉回。
-- **PassWall2 精简口径**：`Nftables_Transparent_Proxy=y`（firewall4 下必需，其 `select` 带来的 `chinadns-ng`、`kmod-nft-socket/tproxy/nat`、`dnsmasq_full_nftset` 与现状一致，其中 `kmod-nft-*`、`dnsmasq_full_nftset`、`nftables-json` 本来就在固件里）；`Iptables_Transparent_Proxy=n` 避免引入整套 iptables；`INCLUDE_Haproxy` / `INCLUDE_Shadowsocks_Rust_Client/Server` / `INCLUDE_ShadowsocksR_Libev_Client/Server` / `INCLUDE_Simple_Obfs` / `INCLUDE_V2ray_Plugin` 全 `=n`（aarch64 上默认 y，属计划外添加）；`CONFIG_PACKAGE_haproxy=n` 双保险。`LUCI_DEPENDS` 保留的 `coreutils-base64/-nohup`、`lyaml`、`tcping`、`unzip`、`luci-lib-jsonc`、`resolveip` 是 LuCI 页面与在线更新流程的功能依赖，其中多数已在固件内，不属冗余。
+- **PassWall2 核心不进固件**：官方 `luci-app-passwall2/Makefile` 的 `LUCI_DEPENDS` 用 `+` 强选 `+geoview +v2ray-geoip +v2ray-geosite`，`Basic Core` 是非 optional `choice` 且 aarch64 默认 `Basic_Core_All`，用 4 条 `select PACKAGE_xray-core / PACKAGE_sing-box` 强制选中核心；Kconfig 的 `select` 会覆盖 `.config` 里的 `=n`，比 `+` 依赖更硬，所以**只在 config 里写 `=n` 无效**。`Roc-script.sh` 在克隆后精确删除 geo 依赖整行、choice 内 4 条 select 与 `select PACKAGE_nftables`（LibWrt 无 `PACKAGE_nftables` 符号，固件已由 `nftables-json` 提供 `/usr/sbin/nft`），并做残留检查 + 期望行校验；已在真实上游 Makefile 副本上模拟执行验证四处改动全命中、Makefile 语法完好。之后 `CONFIG_PACKAGE_xray-core=n`、`sing-box=n`、`geoview=n` 与 geo 两包 `=n` 才不会被 `make defconfig` 拉回。
+- **PassWall2 不再精简包**：`Nftables_Transparent_Proxy=y`（firewall4 下必需，其 `select` 带来的 `chinadns-ng`、`kmod-nft-socket/tproxy/nat`、`dnsmasq_full_nftset` 本来就在固件里）；`Iptables_Transparent_Proxy=n` 避免引入整套 iptables；`INCLUDE_Haproxy` / `INCLUDE_Shadowsocks_Rust_Client` / `INCLUDE_ShadowsocksR_Libev_Client` / `INCLUDE_Simple_Obfs` / `INCLUDE_V2ray_Plugin` 全部 `=y`（与上游 aarch64 默认一致，合计约 8 MiB），`CONFIG_PACKAGE_haproxy=y` 双保险；两个上游默认 `n` 的 Server 变体继续 `=n`，不额外添加计划外包。`coreutils-base64/-nohup`、`lyaml`、`tcping`、`unzip` 等页面/在线更新依赖多数已在固件内，不属冗余。
 - **Nikki 及其配套**：`nikki / luci-app-nikki / luci-i18n-nikki-zh-cn / mihomo-meta / mihomo-alpha / yq` 全部 `=n`；脚本里的 `src-git nikki` 追加与 `feeds/nikki` 克隆条件块已整体删除，不再引用 `nikkinikki-org`。`kmod-tun / kmod-inet-diag / kmod-dummy` 保留（通用网络/诊断模块，属第 6 条基本网络功能，不随 Nikki 移除，避免为精简阉割功能）。
 - **DNS 链**：`dnsmasq=n + dnsmasq-full=y` 避免双 DNS 服务；mosdns 默认 `enabled=0`、监听 `5335`，不会抢占 53 端口，启用后由 dnsmasq 转发到 5335。`Nftables_Transparent_Proxy` 通过 `select` 带入的 `chinadns-ng` 是 PassWall2 透明代理的国内/国外 DNS 分流器，由 PassWall2 脚本按需拉起、不与 mosdns 抢 5335；`CONFIG_PACKAGE_dnsmasq_full_nftset=y` 当前固件本就开启，不新增包。**两者同开时的转发链未经实编译/实机验证**，见第八节风险提示。
 - **防火墙**：统一 `firewall4` / nftables；`miniupnpd-nftables` 为默认变体，显式 `miniupnpd-iptables=n`；不引入 iptables 系代理（PassWall / OpenClash 均 `=n`）。
@@ -95,10 +95,9 @@
 
 ---
 
-## 七、触发编译（当前未执行）
+## 七、触发编译
 
-确认无误后，在 `Actions` 页面手动运行 `ZN-M2-NoWiFi-Custom`，分支选 `zn-m2-nowifi-nss-passwall2`，`lucky_version` 保持 `auto` 即可。
-编译约 1-2 小时，产物发布到本仓库 Releases 的 `ZN-M2-NoWiFi-FullNSS` Tag，含 `libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin`、`factory.ubi`、`.config`、`.manifest`、`.third-party-sources.txt` 等。
+在 `Actions` 页面手动运行 `ZN-M2-NoWiFi-Custom`，**分支选 `zn-m2-nowifi-nss-passwall2`**，`lucky_version` 保持 `auto`。本分支用独立 Tag **`ZN-M2-NoWiFi-PassWall2`**（`replacesArtifacts: true` 会整体替换同 Tag 资产，独立 Tag 可保留已验证的 Nikki 版 `ZN-M2-NoWiFi-FullNSS`）。编译约 1-2 小时，产物含 `libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin`、`factory.ubi`、`.config`、`.manifest`、`.third-party-sources.txt` 等。
 
 ---
 
@@ -106,16 +105,16 @@
 
 | 项 | `zn-m2-nowifi-nss-aurora`（已编译三版） | 本分支 `zn-m2-nowifi-nss-passwall2` |
 |---|---|---|
-| 代理 | Nikki + `mihomo-meta` + `yq`，`src-git nikki` feed | `luci-app-passwall2`（精简）+ 简体中文；Nikki 全家与 `yq` 全 `=n`；Nikki feed 块删除 |
+| 代理 | Nikki + `mihomo-meta` + `yq`，`src-git nikki` feed | `luci-app-passwall2` + 简体中文（保留默认插件包）；Nikki 全家与 `yq` 全 `=n`；Nikki feed 块删除 |
 | 核心 | `mihomo-meta` 编译进固件 | `xray-core` / `sing-box` / `geoview` 全 `=n`，在 LuCI「服务 → PassWall2 → App Update」按官方流程在线下载到 `/usr/bin/` |
 | geo 规则库 | 已剔除（`v2ray-geoip/geosite=n`，mosdns 运行时下载） | 继续保持剔除，并额外去掉 PassWall2 的 `+geoview +v2ray-geoip +v2ray-geosite` 强选；`geo2txt` 保留 |
 | 脚本 | mosdns Makefile 去 `+v2ray-*` 强依赖 | 新增 PassWall2 Makefile 改写：删 geo 依赖整行、删 choice 内 4 条核心 select、删 `select PACKAGE_nftables`，含残留与期望行双重校验 |
-| 精简 | — | 全部 `INCLUDE_*`、`haproxy`、`Iptables_Transparent_Proxy` 设 `=n`；只留 LuCI 页面 / 中文 / Nftables 透明代理 |
+| 包取舍 | Nikki 版无 PassWall2 | 保留上游 aarch64 默认 y 的 5 组 `INCLUDE_*` 与 `haproxy`（不精简包）；`Iptables_Transparent_Proxy` 与两个默认 n 的 Server 变体 `=n`；核心/geo 不进固件 |
 | 第三方源 | 10 个（含 `OpenWrt-nikki`） | 10 个（去掉 `OpenWrt-nikki`，新增 `openwrt-passwall2` 与 `openwrt-passwall-packages`），均由 `third-party-sources.txt` 记录实际 commit |
 
 **核心在线安装路径（官方源码核对）**：控制器 `luasrc/controller/passwall2.lua` 注册 `admin/services/passwall2/app_update`（标题 `App Update`，`app_version.htm` 提供检查/强制/点击更新）；`luasrc/passwall2/com.lua` 的 `order = { geoview, xray, sing-box }` 定义各组件 `repo` / `get_url`（`openwrt-passwall-packages` 的 `api-cache` release JSON）/ `default_path`（`/usr/bin/*`）/ 架构 `file_tree`；`com_update` 按 `download → extract → move` 调 `api.lua` 的 `to_download / to_extract / to_move`，xray/sing-box 用 `tar -zxf` 解包并 `mv` 到 `/usr/bin/`，`to_move` 用 `get_app_version` 校验架构匹配；页面可设 `gh_proxy_url` 走 GitHub 代理。
 
-**预期体积**（上一轮按真实 apk 解包 + xz/256K squashfs 仿真测算，非本分支实编译值）：现版 65.41 MiB；本分支精简口径约 47.4 MiB（−18.0 MiB），主要来自移除 `mihomo-meta` 15.12 MiB 与 `yq` 3.75 MiB，新增仅 LuCI+中文+`chinadns-ng`+`tcping`+少量小依赖约 0.85 MiB；`factory.ubi` 约 50 MiB，远低于 96MB 大分区。
+**预期体积**（真实 apk 解包 + xz/256K squashfs 仿真测算，非实编译值）：现版 65.41 MiB；本分支「恢复默认插件包」口径约 **56.4 MiB（−9.0 MiB）**，主要来自移除 `mihomo-meta` 15.12 MiB 与 `yq` 3.75 MiB，新增 LuCI+中文+`chinadns-ng`+`tcping`+5 组 `INCLUDE_*` 插件约 8.15 MiB 与 haproxy/小依赖约 1.75 MiB；核心与 geo 仍不进固件（约 24.6 MiB 大头）。`factory.ubi` 约 59 MiB，远低于 96MB 大分区。
 
 **风险 / 需你知悉**
 1. 核心与 geoview 不在固件内：首次开机到在 LuCI 装完核心前，PassWall2 节点不可用；**每次 sysupgrade 升级固件后需重新在线安装一次**（二进制落在 overlay 可写区）；在线安装需 GitHub 可达，页面可设代理。
@@ -157,20 +156,20 @@
 
 ## 十、精简掉的部分能否在 PassWall2 的 LuCI 页面按需添加
 
-**结论：核心 3 个可以（官方 App Update 页）；协议插件包不能通过 PassWall2 自己的 LuCI 页安装，但装好后页面会自动识别并出现对应节点类型；两个编译期 Kconfig 开关无法在 LuCI 里补，需要重编译（且本方案下不需要）。**
+**结论（已按用户指示改为不精简包，下表为最终状态）：核心 3 个仍在官方 App Update 页在线安装；5 组默认 `INCLUDE_*` 插件与 Haproxy 已随固件编译，开箱即用；两个编译期 Kconfig 开关无法在 LuCI 里补，且本方案下不需要。**
 
 | 精简项 | 后续能否「在 PassWall2 的 LuCI 页面」按需添加 | 依据 / 正确做法 |
 |---|---|---|
 | `xray-core` / `sing-box` / `geoview` | ✅ **能** | `com.lua` 的 `order = { geoview, xray, sing-box }`，`App Update` 页（`app_update.lua` + `app_version.htm`）遍历 `com.order` 给每个组件「检查更新 / 点击更新」；`com_update` 走 下载→解包→`mv` 到 `/usr/bin/`，并校验版本与架构；页面可设 `gh_proxy_url` |
-| `INCLUDE_Haproxy` → `haproxy` | ❌ 页面无安装入口；但装包后功能齐 | 节点类型/页面用 `api.is_finded`（查 `/bin`,`/usr/bin` 下二进制）判断；`haproxy` 属 apk 包，可在固件已有的 `luci-app-package-manager`（系统→软件包）或 ttyd 里 `apk add`，或取官方 `26.12.1-1` release 的 `packages_apk_aarch64_cortex-a53.zip` 内 apk。PassWall2 的 `luci_update.sh` 里 `apk add` 只用于 LuCI 包/语言包自我更新 |
-| `INCLUDE_Shadowsocks_Rust_Client/Server` → `shadowsocks-rust-sslocal/ssserver` | ❌ 同上（包），装后 `type/3_ss-rust.lua` 用 `api.is_finded("sslocal")` 自动显示节点类型；`subscribe.lua`/`node_subscribe.lua` 的 `has_ss_rust` 自动启用订阅解析 | 同上渠道 |
-| `INCLUDE_ShadowsocksR_Libev_Client/Server` → `ssr-local/ssr-redir/ssr-server` | ❌ 同上（包），装后 `type/4_ssr.lua`、`has_ssr` 自动生效 | 同上渠道 |
-| `INCLUDE_Simple_Obfs` → `simple-obfs-client`（`obfs-local`）、`INCLUDE_V2ray_Plugin` → `v2ray-plugin` | ❌ 同上（包），装后 `type/3_ss-rust.lua` 的插件下拉（`api.is_finded("obfs-local"|"v2ray-plugin"|"xray-plugin"|"shadow-tls")`）自动多出选项 | 同上渠道；`xray-plugin`/`shadow-tls` 本来就不在默认 INCLUDE 里，同样按需 |
+| `INCLUDE_Haproxy` → `haproxy` | ✅ **已在固件内** | `INCLUDE_Haproxy=y` + `CONFIG_PACKAGE_haproxy=y`；`haproxy` 由 `immortalwrt/packages@openwrt-25.12` 的 `net/haproxy` 提供（已核验 200），passwall 克隆块未删除该目录 |
+| `INCLUDE_Shadowsocks_Rust_Client` → `shadowsocks-rust-sslocal` | ✅ **已在固件内** | `type/3_ss-rust.lua` 的 `api.is_finded("sslocal")`、`subscribe.lua`/`node_subscribe.lua` 的 `has_ss_rust` 自动生效；Server 变体上游默认 n，仍可后期按需 `apk add` |
+| `INCLUDE_ShadowsocksR_Libev_Client` → `ssr-local/ssr-redir` | ✅ **已在固件内** | `type/4_ssr.lua`、`has_ssr` 自动生效 |
+| `INCLUDE_Simple_Obfs` → `obfs-local`、`INCLUDE_V2ray_Plugin` → `v2ray-plugin` | ✅ **已在固件内** | `type/3_ss-rust.lua` 的插件下拉自动带出选项；`xray-plugin`/`shadow-tls` 不在默认 INCLUDE 里，可后期按需 `apk add` |
 | geo 数据库 `v2ray-geoip` / `v2ray-geosite` | 不是"功能"，是运行时数据 | 由 mosdns 更新，PassWall2「规则管理」页有 URL/位置/手动更新/回滚/自动更新模式全套设置（不改默认值即可共用，见第九节） |
 | `Iptables_Transparent_Proxy` | ❌ **不能在 LuCI 补** | 它是 Makefile `Package/.../config` 里的 Kconfig 开关，决定编译期 `select iptables*` 一整套包；LuCI 页面不装包。且 `default y if ! PACKAGE_firewall4`，本固件是 firewall4 + `Nftables_Transparent_Proxy=y`，iptables 系本就不需要，不算阉割 |
 | `Basic_Core_Xray` / `Basic_Core_SingBox` / `Basic_Core_All` 三档 choice | ❌ 编译期 choice，LuCI 无法改 | 但 choice 的 `select` 已由脚本删除，核心改由 `App Update` 在线装，功能不缺失 |
-| `CONFIG_PACKAGE_haproxy=n` 双保险 | 随 `haproxy` 包安装自然解除 | 非 Kconfig 开关，是包选择符 |
+| `CONFIG_PACKAGE_haproxy=y` 双保险 | 已随固件编译 | 非 Kconfig 开关，是包选择符 |
 
-**要点**：PassWall2 的 LuCI 只提供「App Update」（3 个组件）与「规则管理」（geo 数据）两类在线安装/更新；`luci-app-package-manager`（第 8 条要求的常用配置维护功能，已在固件内）和 ttyd 负责其余 apk 包。由于所有节点类型与订阅协议判断都走 `api.is_finded` / `finded_com` 检测二进制，**先装包、后（自动）出现页面选项**，即用即装、不装不占空间，符合"不为了精简阉割功能"。唯一无法后期补的是两个编译期开关，而它们在本方案（firewall4/nftables、核心在线装）下本就不该启用。
+**要点**：默认 `INCLUDE_*` 插件包已在固件内、开箱即用；PassWall2 的 LuCI 只提供「App Update」（3 个核心组件）与「规则管理」（geo 数据）两类在线安装/更新；`luci-app-package-manager` 与 ttyd 负责其余非默认 apk。节点类型与订阅协议判断都走 `api.is_finded` / `finded_com` 检测二进制，后期补包也能自动出现页面选项，符合"不为了精简阉割功能"。唯一无法后期补的是两个编译期开关，而它们在本方案下本就不该启用。
 
-**一个现实限制**：本分支 `INCLUDE_*` 全 `=n`，这些协议插件 apk **不会随固件编译**，`Packages.tar.gz` 里大概率没有它们；后期需要时从 PassWall 官方 release 的 `packages_apk_aarch64_cortex-a53.zip`（已核验含全部 14 个对应 apk）或配置好的 apk 源安装，`apk add --allow-untrusted` 即可，注意版本与 aarch64_cortex-a53 架构匹配。
+**后期补包**：两个 Server 变体、`xray-plugin`、`shadow-tls` 等非默认包若需要，从 PassWall 官方 `26.12.1-1` release 的 `packages_apk_aarch64_cortex-a53.zip`（已核验含全部 14 个对应 apk）或配置好的 apk 源 `apk add --allow-untrusted` 安装，注意 aarch64_cortex-a53 架构与版本匹配。
