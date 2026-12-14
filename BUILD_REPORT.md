@@ -202,3 +202,34 @@ Run `49387359143`（基于 `fc26276`）在「Load Custom Configuration」步骤�
 **机制**：`Roc-script.sh` 的「编译署名和时间」段在每次构建（Load Custom Configuration 步骤、克隆最新源码之后）用 `BUILD_TIMESTAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"` 取当下北京时间，运行时求值、不写死、不缓存，替换进 `10_system.js` 的 `'Built by Roc <时间戳>'`；并打印 `Build timestamp -> ...` 到构建日志、用 `grep -Fq` 校验确实写入，失败即终止。`Build-OpenWrt.yml` 的 `Generate Variables` 步骤同样取一次构建当下的北京时间，经 `build_timestamp` job output 写进 Release 描述「🕒 本次编译时间」，方便逐次核对。两者同一次构建、同一时区（`TZ=Asia/Shanghai`）。
 
 **为什么不会因缓存变旧**：缓存只含 `.ccache` 与 `staging_dir`（工具链/host tools），`bin/` 与 `build_dir` 每次全新；`10_system.js` 属 `feeds/luci` 的 `luci-mod-status` 静态资源，每次 `make` 重新打包进 apk，故状态页时间戳随每次编译刷新，不是旧值复用。已用 `immortalwrt/luci@openwrt-25.12` 的真实 `10_system.js` 副本模拟替换片段：锚点命中、`Built by Roc <本次时间>` 正确写入、校验通过。
+
+
+---
+
+## 十之三、第二次编译失败复盘：rust host 构建 CI LLVM 产物 404（已修复）
+
+Run `49402290794`（基于 `71e91eb`）「Compile Firmware」失败，退出码 2，约 85 分钟；「Organize Files」「Upload Firmware Artifact」「Release」全部跳过，**无产物、`ZN-M2-NoWiFi-PassWall2` Tag 未被改动**。同时段 Nikki 分支 `49402266147` 编译成功。
+
+**完整日志**（89,520 行 / 25 MB，已取回逐行核对）末尾原始报错：
+
+```
+downloading https://ci-artifacts.rust-lang.org/rustc-builds/31fca3adb283cc9dfd56b49cdee9a96eb9c96ffd/rust-dev-1.96.1-x86_64-unknown-linux-gnu.tar.xz
+curl: (22) The requested URL returned error: 404   （重试 4 次）
+ERROR: failed to download llvm from ci
+    HELP: Old builds get deleted after a certain time.
+    HELP: disable `download-ci-llvm` ... [llvm] download-ci-llvm = false
+Bootstrap failed while executing `--ci false ... dist build-manifest rustc rust-std cargo llvm-tools rust-src`
+make[3]: *** [Makefile:111: .../rustc-1.96.1-src/.built] Error 1
+ERROR: package/feeds/packages/rust [host] failed to build.
+make: *** [toplevel.mk:233: world] Error 2
+```
+
+**根因链**：`INCLUDE_Shadowsocks_Rust_Client=y`（你要求保留默认插件包）→ `shadowsocks-rust` 需 `feeds/packages/lang/rust` host 编译器 → `immortalwrt/packages@openwrt-25.12` 的 `lang/rust/Makefile` 第 79 行硬编码 `--set=llvm.download-ci-llvm=true` → rustc 1.96.1 的 x.py 去下载对应 CI commit 的 `rust-dev` LLVM 压缩包 → 旧 CI 产物被清理，4 次 404 → host rust 编译失败 → world 失败。**与本分支的 PassWall2 包目录提升、geo/select 裁剪、hostupdater 补丁、时间戳改动都无关**（日志显示这些步骤全部通过，编译已推进到 rust host 包）。
+
+**上游对照**：OpenWrt 官方 `openwrt/packages` 的 `lang/rust/Makefile` 在 `master`（1.96.1）与 `openwrt-25.12`（1.96.0）**都是** `--set=llvm.download-ci-llvm=false`（从源码构建 LLVM）；immortalwrt 该分支改成 `true` 才会依赖易过期的 CI 产物。`immortalwrt/packages@master` 也仍是 `true`，暂未修。
+
+**修复**（`Roc-script.sh` 末尾、`./scripts/feeds install -a` 之后）：当 `luci-app-passwall2` 启用时，精确把 `feeds/packages/lang/rust/Makefile` 的 `llvm.download-ci-llvm=true` 改为官方取值 `false`，带改前锚点、改后结果与"上游已修好"三分支校验；上游若自行修好则打印 `already false` 不动，若该行结构变了则报错终止。已在 `immortalwrt/packages@openwrt-25.12` 真实 Makefile 副本上模拟两种情形，改后与 OpenWrt 官方逐字一致、`bash -n` 通过。
+
+**取舍说明**：这会让 rust 从源码构建 LLVM，编译时间会明显变长（仍在工作流 360 分钟超时内），但不动你要求的默认插件包、不删功能、不改 rust 版本，且采用 OpenWrt 官方长期使用的稳定取值，符合"稳定性第一"。备选是关掉 `INCLUDE_Shadowsocks_Rust_Client` 直接绕开 rust，但那等于把你明确要留的插件包又精简掉，未采用。
+
+修复后需重新编译才生效；本轮会重新触发。

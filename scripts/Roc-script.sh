@@ -655,3 +655,32 @@ fi
 
 ./scripts/feeds update -i -a
 ./scripts/feeds install -a
+
+### 修复 immortalwrt/packages@openwrt-25.12 的 rust host 构建：CI LLVM 产物已 404 ###
+# 现象：shadowsocks-rust（luci-app-passwall2_INCLUDE_Shadowsocks_Rust_Client=y）拉起
+# feeds/packages/lang/rust host 编译，其 HOST_CONFIGURE_ARGS 硬编码
+# `--set=llvm.download-ci-llvm=true`，x.py 会去下载
+# https://ci-artifacts.rust-lang.org/rustc-builds/<commit>/rust-dev-1.96.1-x86_64-unknown-linux-gnu.tar.xz
+# 旧 CI 产物已被清理（4 次 curl 404），报 `ERROR: failed to download llvm from ci`，
+# 最终 `package/feeds/packages/rust [host] failed to build` -> world Error 2。
+# OpenWrt 官方 openwrt/packages 的 lang/rust/Makefile（master 与 openwrt-25.12）都是
+# `--set=llvm.download-ci-llvm=false`（从源码构建 LLVM），immortalwrt 该分支改成 true 才会踩到。
+# 这里在 feeds install 之后精确改回官方取值，不动版本号、不动其他配置。
+if package_enabled luci-app-passwall2; then
+  rust_makefile="feeds/packages/lang/rust/Makefile"
+  if grep -qF -- '--set=llvm.download-ci-llvm=true' "$rust_makefile"; then
+    sed 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' "$rust_makefile" > "$rust_makefile.tmp"
+    cat "$rust_makefile.tmp" > "$rust_makefile"
+    rm -f "$rust_makefile.tmp"
+    grep -qF -- '--set=llvm.download-ci-llvm=false' "$rust_makefile" || {
+      echo "Error: failed to disable rust download-ci-llvm in $rust_makefile" >&2
+      exit 1
+    }
+    echo "rust host build -> llvm.download-ci-llvm=false (OpenWrt official value; CI LLVM artifact 404)"
+  elif grep -qF -- '--set=llvm.download-ci-llvm=false' "$rust_makefile"; then
+    echo "rust host build -> llvm.download-ci-llvm already false (upstream fixed)"
+  else
+    echo "Error: rust Makefile llvm.download-ci-llvm setting changed; review before compiling" >&2
+    exit 1
+  fi
+fi
