@@ -138,6 +138,10 @@ sed -i "s/hostname='.*'/hostname='Roc'/g" package/base-files/files/bin/config_ge
 luci_system_js="feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/10_system.js"
 firmware_version_anchor="_('Firmware Version'), (L.isObject(boardinfo.release) ? boardinfo.release.description + ' / ' : '') + (luciversion || ''),"
 grep -Fq "$firmware_version_anchor" "$luci_system_js" || { echo "Error: LuCI firmware version anchor was not found in $luci_system_js" >&2; exit 1; }
+# 每次编译都取构建当下的时间（workflow 已设 TZ=Asia/Shanghai），运行时求值，
+# 不写死、不缓存；同时打印到构建日志并校验确实写入 10_system.js，便于逐次核对。
+BUILD_TIMESTAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"
+echo "Build timestamp -> $BUILD_TIMESTAMP (Asia/Shanghai)"
 sed -i "s#_('Firmware Version'), (L\.isObject(boardinfo\.release) ? boardinfo\.release\.description + ' / ' : '') + (luciversion || ''),# \
             _('Firmware Version'),\n \
             E('span', {}, [\n \
@@ -148,8 +152,12 @@ sed -i "s#_('Firmware Version'), (L\.isObject(boardinfo\.release) ? boardinfo\.r
                 href: 'https://github.com/Wu140360/openwrt-ci-roc/releases',\n \
                 target: '_blank',\n \
                 rel: 'noopener noreferrer'\n \
-                }, [ 'Built by Roc $(date "+%Y-%m-%d %H:%M:%S")' ])\n \
+                }, [ 'Built by Roc $BUILD_TIMESTAMP' ])\n \
             ]),#" "$luci_system_js"
+grep -Fq "Built by Roc $BUILD_TIMESTAMP" "$luci_system_js" || {
+  echo "Error: build timestamp was not embedded in $luci_system_js" >&2
+  exit 1
+}
 
 # 调整NSS驱动q6_region内存区域预留大小（ipq6018.dtsi默认85MB，ipq6018-512m.dtsi默认55MB，带WiFi至少54MB）
 # 本固件完全无WiFi，取仓库给出的最小值 16MB=0x01000000；需要更大余量时改为

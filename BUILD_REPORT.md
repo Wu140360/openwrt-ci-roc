@@ -196,3 +196,14 @@
 ### 11.3 一句话操作建议
 
 以后要编新固件时，照常手动运行工作流即可；若编译在「Load Custom Configuration」报 `Error: ... changed`，说明上游结构动了，按报错指出的文件核对新源码、更新 `Roc-script.sh` 的锚点/替换串再编译——不要绕过校验。
+
+
+---
+
+## 十二、每次编译时更新时间戳
+
+**机制**：`Roc-script.sh` 的「编译署名和时间」段在每次构建（Load Custom Configuration 步骤、克隆最新源码之后）用 `BUILD_TIMESTAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"` 取当下北京时间，运行时求值、不写死、不缓存，替换进 `10_system.js` 的 `'Built by Roc <时间戳>'`（LuCI 状态页「固件版本」一行可见）；并打印 `Build timestamp -> ...` 到构建日志、用 `grep -Fq` 校验确实写入，失败即终止。`Build-OpenWrt.yml` 的 `Generate Variables` 步骤同样取一次构建当下的北京时间，经 `build_timestamp` job output 写进 Release 描述「🕒 本次编译时间」，方便逐次核对。两者同一次构建、同一时区（`TZ=Asia/Shanghai` 由工作流 env 设定）。
+
+**为什么不会因缓存变旧**：缓存只含 `.ccache` 与 `staging_dir`（工具链/host tools），`bin/` 与 `build_dir` 每次全新；`10_system.js` 属 `feeds/luci` 的 `luci-mod-status` 静态资源，每次 `make` 重新打包进 apk，故状态页时间戳随每次编译刷新，不是旧值复用。
+
+已用 `immortalwrt/luci@openwrt-25.12` 的真实 `10_system.js` 副本模拟替换片段：锚点命中、`Built by Roc <本次时间>` 正确写入、校验通过。

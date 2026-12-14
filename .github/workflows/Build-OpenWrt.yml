@@ -82,6 +82,7 @@ jobs:
       staging_key: ${{ steps.variables.outputs.staging_key }}
       version_info: ${{ steps.source.outputs.version_info }}
       version_kernel: ${{ steps.source.outputs.version_kernel }}
+      build_timestamp: ${{ steps.variables.outputs.build_timestamp }}
 
     steps:
     - name: Check Server Performance(检查服务器性能)
@@ -217,11 +218,16 @@ jobs:
           echo "STAGING_FALLBACK_PREFIX=$STAGING_FALLBACK_PREFIX"
           echo "ARTIFACT_NAME=$ARTIFACT_NAME"
         } >> "$GITHUB_ENV"
+        # 每次编译都取构建当下的北京时间，随 job output 传到 Release 描述；
+        # 与 Roc-script.sh 写入状态页的 BUILD_TIMESTAMP 同一次构建、同一时区。
+        BUILD_TIMESTAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"
         {
           echo "artifact_name=$ARTIFACT_NAME"
           echo "ccache_key=$CCACHE_KEY"
           echo "staging_key=$STAGING_KEY"
+          echo "build_timestamp=$BUILD_TIMESTAMP"
         } >> "$GITHUB_OUTPUT"
+        echo "Build timestamp -> $BUILD_TIMESTAMP (Asia/Shanghai)"
 
     - name: Cache Ccache(缓存编译结果)
       uses: actions/cache@v4
@@ -403,6 +409,7 @@ jobs:
           - 💝 源码分支: ${{ inputs.repo_branch }}
           - 🌐 默认地址: **192.168.2.1**
           - 🔑 默认密码: none
+          - 🕒 本次编译时间：**${{ needs.Build.outputs.build_timestamp }}**（北京时间）
           ### 🧊 固件版本
           - 固件内核版本：**${{ needs.Build.outputs.version_kernel }}**
           - 固件编译前最后一次➦[主源码](${{ inputs.repo_url }})更新记录
