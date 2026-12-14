@@ -91,7 +91,7 @@
 - 新增：`configs/ZN-M2.NoWiFi.config`、`.github/workflows/ZN-M2-NoWiFi-Custom.yml`、`BUILD_REPORT.md`
 - 修改：`configs/General.config`、`scripts/Roc-script.sh`、`.github/workflows/Build-OpenWrt.yml`（仅增加 `lucky_version` 输入透传）、`README.md`
 - 删除：其它机型/软件包配置与工作流、`scripts/SDK-script.sh`
-- 关键脚本动作：默认 IP `192.168.2.1`、hostname `Roc`、q6_region→16MB、`&wifi` 禁用、`DEFAULT_PACKAGES` 去 WiFi、`Device/zn_m2` 包清空、Aurora 由主题包自带 uci-defaults 设为默认、golang 覆盖、mosdns LUCI_DEPENDS 去掉 geo 数据库强依赖、**PassWall2 Makefile 去 geo 强依赖与核心 select**、mosdns/PassWall2/hostupdater 官方源拉取、Lucky 小满动态版本与配套包核验、feeds 索引重建与安装。
+- 关键脚本动作：默认 IP `192.168.2.1`、hostname `Roc`、q6_region→16MB、`&wifi` 禁用、`DEFAULT_PACKAGES` 去 WiFi、`Device/zn_m2` 包清空、Aurora 由主题包自带 uci-defaults 设为默认、golang 覆盖、mosdns LUCI_DEPENDS 去掉 geo 数据库强依赖、**PassWall2 Makefile 去 geo 强依赖与核心 select**、**geo 单一数据源引用只读校验**、mosdns/PassWall2/hostupdater 官方源拉取、Lucky 小满动态版本与配套包核验、feeds 索引重建与安装。
 
 ---
 
@@ -122,3 +122,55 @@
 2. `Basic Core` choice 非 optional，`make defconfig` 仍会选中一档（Kconfig 语义），但脚本已删掉对应 select，核心包不会被拉回；`General.config` 里三档写 `=n` 是意图声明。
 3. `chinadns-ng` 与 mosdns 的 DNS 转发链未经实编译/实机验证；建议启用 PassWall2 透明代理后核对两者分流与 53/5335 端口归属。
 4. 本分支**未触发编译**，以上体积是测算值；精确字节数需实编译产物核查。
+
+---
+
+## 九、geo 单一数据源：mosdns 下载的库「引用」给 PassWall2
+
+**结论：路径与文件名天然一致，无需软链接，也无需改任何插件默认设置；已加只读校验防止上游改动导致失配。**
+
+### 9.1 两边源码逐项比对
+
+| 环节 | mosdns（`sbwml/luci-app-mosdns@v5` 的 `mosdns.uc`） | PassWall2（`openwrt-passwall2@main`） | 是否同一份 |
+|---|---|---|---|
+| 存放目录 | `v2dat_dir = '/usr/share/v2ray'` | `0_default_config`: `option v2ray_location_asset '/usr/share/v2ray/'`；`rule.lua` 的 `o.default` 同值 | ✅ 相同 |
+| `geosite.dat` | `Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat`，`cp -a` 到 `/usr/share/v2ray/` | `0_default_config` 的 `geosite_url` 同 URL；`rule_update.lua` 下到 `asset_location` | ✅ 同源同文件 |
+| `geoip.dat` | `geoip_type` 默认 `geoip-only-cn-private`，下 `Loyalsoldier/geoip/releases/latest/download/geoip-only-cn-private.dat` 后**改名存成** `geoip.dat` | 默认 `geoip_url` = `Loyalsoldier/v2ray-rules-dat/releases/latest/download/geoip.dat`（**全量**） | ⚠️ 同路径同文件名，但内容口径不同（见 9.3） |
+| 核心读取 | mosdns 自己用 `geo2txt` 把 dat 解包成 `/var/mosdns/*.txt` | `app.sh`: `export V2RAY_LOCATION_ASSET=$(...)` + `export XRAY_LOCATION_ASSET=$V2RAY_LOCATION_ASSET`；`util_xray.lua` 用 `XRAY_LOCATION_ASSET`；`util_sing-box.lua` 的 `GEO_VAR.SITE_PATH/IP_PATH` = `v2ray_location_asset` + `/geosite.dat|/geoip.dat` | ✅ 直接读同一目录 |
+| 页面/工具读取 | — | `client/geoview.lua`、控制器 `Geo View`/规则查询、`utils.sh` 均按 `v2ray_location_asset` 拼 `/usr/share/v2ray/geoip.dat`、`geosite.dat` | ✅ 同一份 |
+| 自动更新 | `/etc/config/mosdns` 的 `geo_auto_update`（默认 `0`），开启后 cron 调 `mosdns.uc update` | `0_default_config`: `geoip_update=1`、`geosite_update=1`，但 **`update_week_mode` 默认不存在**，`tasks.sh` 仅在其非空（尤其 `8`=循环模式）时才跑 `rule_update.lua`；`rule.lua` 的「Manually update」按钮才主动调 | 默认只有 mosdns 侧可配置为更新源 |
+
+即：**PassWall2 默认就引用 `/usr/share/v2ray/geoip.dat` + `geosite.dat`，与 mosdns 下载的是同一份文件**；`uci-defaults` 只在 `/etc/config/passwall2` 不存在时复制 `0_default_config`，启动脚本不下载 geo；`rule_update.lua` 只在手动更新或开启自动更新模式时才运行。所以「passwall2 不用另外下载一份」的默认状态已成立：**保持 PassWall2「规则管理」页默认（不开自动更新、不点手动更新），只由 mosdns 更新 geo 即可**。
+
+### 9.2 本分支新增的落地动作（只读，不改默认值）
+
+`Roc-script.sh` 的 PassWall2 块新增 (4) 段 **geo 单一数据源引用只读校验**：逐项 `grep -qF` 验证 `0_default_config` 的 `v2ray_location_asset`/`geosite_url`、`app.sh` 的两条 export、`client/geoview.lua` 与 `rule_update.lua` 的 `/usr/share/v2ray/` 兜底路径；任一不符则**报错终止构建**，避免上游某天改了路径/来源后两边悄悄失配、PassWall2 又去下自己的一份。已在 main 分支真实源码副本上模拟执行，全部通过、输出 `geo single-source OK`，`bash -n` 通过；**没有改动 `0_default_config`、`/etc/config/passwall2`、`/etc/config/mosdns` 或任何 uci-defaults 的默认值**。
+
+### 9.3 必须知悉的口径差异
+
+- mosdns 的 `geoip.dat` 是 **only-cn-private 变体**（只含 `geoip:cn`、`geoip:private` 等少量类别，体积小），PassWall2 默认 URL 指向**全量** `geoip.dat`（含 `geoip:ir`、`geoip:ru`、`geoip:us` 等所有国家标签）。两边文件都合法可读（`rule_update.lua` 有 protobuf dat 格式校验），PassWall2 默认的 CN 分流规则（`geoip:cn`、`geosite:cn`）用 mosdns 那份完全正常。
+- 若以后要用 `geoip:ir` / `geoip:ru-blocked` 等预设（在 `0_default_config` 的 Iran / Russia 分流规则里，默认未启用），需要全量 geoip.dat：要么改 mosdns 的 `geoip_type`（**会改插件默认设置**），要么在 PassWall2 规则页手动更新一次（会覆盖成全量版，且与 mosdns 的 sha256 判断不一致，两边若都自动更新可能来回覆盖）。**本分支按"不改默认设置、单一数据源"取舍，不预先替你决定**；需要全量 geoip 时再明确指示。
+- 若在 PassWall2 规则页误点了「手动更新」，`rule_update.lua` 会把旧文件移到 `/tmp/bak_v2ray/`，页面提供 `Rollback GeoIP / Geosite` 按钮可一键回滚，不会破坏 mosdns 侧数据。
+- `Geo View` 菜单（`controller`: `if api.finded_com("geoview")`）与页面体（`geoview.lua`: `fs.access(geosite_path) and fs.access(geoip_path)`）在**装了 geoview 且 mosdns 下过两份 dat 后**才出现/渲染，正是"引用 mosdns 数据库给 PassWall2"的实证入口。
+
+---
+
+## 十、精简掉的部分能否在 PassWall2 的 LuCI 页面按需添加
+
+**结论：核心 3 个可以（官方 App Update 页）；协议插件包不能通过 PassWall2 自己的 LuCI 页安装，但装好后页面会自动识别并出现对应节点类型；两个编译期 Kconfig 开关无法在 LuCI 里补，需要重编译（且本方案下不需要）。**
+
+| 精简项 | 后续能否「在 PassWall2 的 LuCI 页面」按需添加 | 依据 / 正确做法 |
+|---|---|---|
+| `xray-core` / `sing-box` / `geoview` | ✅ **能** | `com.lua` 的 `order = { geoview, xray, sing-box }`，`App Update` 页（`app_update.lua` + `app_version.htm`）遍历 `com.order` 给每个组件「检查更新 / 点击更新」；`com_update` 走 下载→解包→`mv` 到 `/usr/bin/`，并校验版本与架构；页面可设 `gh_proxy_url` |
+| `INCLUDE_Haproxy` → `haproxy` | ❌ 页面无安装入口；但装包后功能齐 | 节点类型/页面用 `api.is_finded`（查 `/bin`,`/usr/bin` 下二进制）判断；`haproxy` 属 apk 包，可在固件已有的 `luci-app-package-manager`（系统→软件包）或 ttyd 里 `apk add`，或取官方 `26.12.1-1` release 的 `packages_apk_aarch64_cortex-a53.zip` 内 apk。PassWall2 的 `luci_update.sh` 里 `apk add` 只用于 LuCI 包/语言包自我更新 |
+| `INCLUDE_Shadowsocks_Rust_Client/Server` → `shadowsocks-rust-sslocal/ssserver` | ❌ 同上（包），装后 `type/3_ss-rust.lua` 用 `api.is_finded("sslocal")` 自动显示节点类型；`subscribe.lua`/`node_subscribe.lua` 的 `has_ss_rust` 自动启用订阅解析 | 同上渠道 |
+| `INCLUDE_ShadowsocksR_Libev_Client/Server` → `ssr-local/ssr-redir/ssr-server` | ❌ 同上（包），装后 `type/4_ssr.lua`、`has_ssr` 自动生效 | 同上渠道 |
+| `INCLUDE_Simple_Obfs` → `simple-obfs-client`（`obfs-local`）、`INCLUDE_V2ray_Plugin` → `v2ray-plugin` | ❌ 同上（包），装后 `type/3_ss-rust.lua` 的插件下拉（`api.is_finded("obfs-local"|"v2ray-plugin"|"xray-plugin"|"shadow-tls")`）自动多出选项 | 同上渠道；`xray-plugin`/`shadow-tls` 本来就不在默认 INCLUDE 里，同样按需 |
+| geo 数据库 `v2ray-geoip` / `v2ray-geosite` | 不是"功能"，是运行时数据 | 由 mosdns 更新，PassWall2「规则管理」页有 URL/位置/手动更新/回滚/自动更新模式全套设置（不改默认值即可共用，见第九节） |
+| `Iptables_Transparent_Proxy` | ❌ **不能在 LuCI 补** | 它是 Makefile `Package/.../config` 里的 Kconfig 开关，决定编译期 `select iptables*` 一整套包；LuCI 页面不装包。且 `default y if ! PACKAGE_firewall4`，本固件是 firewall4 + `Nftables_Transparent_Proxy=y`，iptables 系本就不需要，不算阉割 |
+| `Basic_Core_Xray` / `Basic_Core_SingBox` / `Basic_Core_All` 三档 choice | ❌ 编译期 choice，LuCI 无法改 | 但 choice 的 `select` 已由脚本删除，核心改由 `App Update` 在线装，功能不缺失 |
+| `CONFIG_PACKAGE_haproxy=n` 双保险 | 随 `haproxy` 包安装自然解除 | 非 Kconfig 开关，是包选择符 |
+
+**要点**：PassWall2 的 LuCI 只提供「App Update」（3 个组件）与「规则管理」（geo 数据）两类在线安装/更新；`luci-app-package-manager`（第 8 条要求的常用配置维护功能，已在固件内）和 ttyd 负责其余 apk 包。由于所有节点类型与订阅协议判断都走 `api.is_finded` / `finded_com` 检测二进制，**先装包、后（自动）出现页面选项**，即用即装、不装不占空间，符合"不为了精简阉割功能"。唯一无法后期补的是两个编译期开关，而它们在本方案（firewall4/nftables、核心在线装）下本就不该启用。
+
+**一个现实限制**：本分支 `INCLUDE_*` 全 `=n`，这些协议插件 apk **不会随固件编译**，`Packages.tar.gz` 里大概率没有它们；后期需要时从 PassWall 官方 release 的 `packages_apk_aarch64_cortex-a53.zip`（已核验含全部 14 个对应 apk）或配置好的 apk 源安装，`apk add --allow-untrusted` 即可，注意版本与 aarch64_cortex-a53 架构匹配。

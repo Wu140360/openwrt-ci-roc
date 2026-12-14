@@ -551,6 +551,42 @@ if package_enabled luci-app-passwall2; then
     exit 1
   }
   echo "luci-app-passwall2 Makefile -> geo depends + core selects removed (cores via LuCI App Update)"
+
+  # (4) geo 单一数据源引用校验（只读，不改任何默认值）：
+  #     mosdns 的 mosdns.uc update 把 geoip.dat / geosite.dat 下载到 /usr/share/v2ray，
+  #     PassWall2 默认 v2ray_location_asset 就是该目录，app.sh 会给 xray/sing-box 核心
+  #     export V2RAY_LOCATION_ASSET / XRAY_LOCATION_ASSET，geoview 与规则页也读同路径。
+  #     即两边天然引用同一份文件，无需软链接、无需改 UCI 默认设置。
+  #     这里逐项校验上游源码未改变路径/来源，若上游更新导致失配则明确报错终止。
+  pw2_default_config="package/luci-app-passwall2/root/usr/share/passwall2/0_default_config"
+  pw2_app_sh="package/luci-app-passwall2/root/usr/share/passwall2/app.sh"
+  pw2_geoview_lua="package/luci-app-passwall2/luasrc/model/cbi/passwall2/client/geoview.lua"
+  pw2_rule_update="package/luci-app-passwall2/root/usr/share/passwall2/rule_update.lua"
+  grep -qF "option v2ray_location_asset '/usr/share/v2ray/'" "$pw2_default_config" || {
+    echo "Error: passwall2 default geo asset location changed; shared /usr/share/v2ray with mosdns broken" >&2
+    exit 1
+  }
+  grep -qF "option geosite_url 'https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat'" "$pw2_default_config" || {
+    echo "Error: passwall2 default geosite URL changed; no longer same source as mosdns" >&2
+    exit 1
+  }
+  grep -qF 'export V2RAY_LOCATION_ASSET=$(config_n_get @global_rules[0] v2ray_location_asset "/usr/share/v2ray/")' "$pw2_app_sh" || {
+    echo "Error: passwall2 app.sh no longer exports V2RAY_LOCATION_ASSET from global_rules" >&2
+    exit 1
+  }
+  grep -qF 'export XRAY_LOCATION_ASSET=$V2RAY_LOCATION_ASSET' "$pw2_app_sh" || {
+    echo "Error: passwall2 app.sh no longer exports XRAY_LOCATION_ASSET" >&2
+    exit 1
+  }
+  grep -qF '"v2ray_location_asset") or "/usr/share/v2ray/"' "$pw2_geoview_lua" || {
+    echo "Error: passwall2 geoview page no longer reads the shared geo dir" >&2
+    exit 1
+  }
+  grep -qF '"v2ray_location_asset") or "/usr/share/v2ray/"' "$pw2_rule_update" || {
+    echo "Error: passwall2 rule_update no longer targets the shared geo dir" >&2
+    exit 1
+  }
+  echo "geo single-source OK: mosdns /usr/share/v2ray/{geoip,geosite}.dat referenced by passwall2 (no extra download)"
 fi
 
 if package_enabled luci-app-openclash; then
