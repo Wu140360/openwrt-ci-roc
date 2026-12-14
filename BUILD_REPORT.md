@@ -193,3 +193,12 @@ Run `49387359143`（基于 `fc26276`）在「Load Custom Configuration」步骤�
 **要点**：默认 `INCLUDE_*` 插件包已在固件内、开箱即用；PassWall2 的 LuCI 只提供「App Update」（3 个核心组件）与「规则管理」（geo 数据）两类在线安装/更新；`luci-app-package-manager` 与 ttyd 负责其余非默认 apk。节点类型与订阅协议判断都走 `api.is_finded` / `finded_com` 检测二进制，后期补包也能自动出现页面选项，符合"不为了精简阉割功能"。唯一无法后期补的是两个编译期开关，而它们在本方案下本就不该启用。
 
 **后期补包**：两个 Server 变体、`xray-plugin`、`shadow-tls` 等非默认包若需要，从 PassWall 官方 `26.12.1-1` release 的 `packages_apk_aarch64_cortex-a53.zip`（已核验含全部 14 个对应 apk）或配置好的 apk 源 `apk add --allow-untrusted` 安装，注意 aarch64_cortex-a53 架构与版本匹配。
+
+
+---
+
+## 十之二、每次编译时更新时间戳
+
+**机制**：`Roc-script.sh` 的「编译署名和时间」段在每次构建（Load Custom Configuration 步骤、克隆最新源码之后）用 `BUILD_TIMESTAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"` 取当下北京时间，运行时求值、不写死、不缓存，替换进 `10_system.js` 的 `'Built by Roc <时间戳>'`；并打印 `Build timestamp -> ...` 到构建日志、用 `grep -Fq` 校验确实写入，失败即终止。`Build-OpenWrt.yml` 的 `Generate Variables` 步骤同样取一次构建当下的北京时间，经 `build_timestamp` job output 写进 Release 描述「🕒 本次编译时间」，方便逐次核对。两者同一次构建、同一时区（`TZ=Asia/Shanghai`）。
+
+**为什么不会因缓存变旧**：缓存只含 `.ccache` 与 `staging_dir`（工具链/host tools），`bin/` 与 `build_dir` 每次全新；`10_system.js` 属 `feeds/luci` 的 `luci-mod-status` 静态资源，每次 `make` 重新打包进 apk，故状态页时间戳随每次编译刷新，不是旧值复用。已用 `immortalwrt/luci@openwrt-25.12` 的真实 `10_system.js` 副本模拟替换片段：锚点命中、`Built by Roc <本次时间>` 正确写入、校验通过。
