@@ -532,6 +532,24 @@ if package_enabled luci-app-nikki nikki; then
       echo "Error: nikki geodata-mode generation changed; DAT default needs review" >&2
       exit 1
     }
+    # sysupgrade 保留 /etc/config/nikki 时，旧配置里没有 geoip_format 这个新选项，
+    # uci.get 返回 null -> geodata-mode 被 trim_all 删掉 -> 回退 mihomo 默认的 mmdb 模式。
+    # 在代码层给 geoip_format 加 'dat' 兜底（不改 UCI、不注入 uci-defaults），
+    # 用户显式在 LuCI 设为 mmdb 时仍尊重用户值。
+    geoip_read_old="const geoip_format = uci.get('nikki', 'mixin', 'geoip_format');"
+    geoip_read_new="const geoip_format = uci.get('nikki', 'mixin', 'geoip_format') || 'dat';"
+    grep -qF "$geoip_read_old" "$nikki_mixin_uc" || {
+      echo "Error: nikki geoip_format read changed; DAT fallback needs review" >&2
+      exit 1
+    }
+    sed "s#const geoip_format = uci.get('nikki', 'mixin', 'geoip_format');#const geoip_format = uci.get('nikki', 'mixin', 'geoip_format') || 'dat';#" "$nikki_mixin_uc" > "$nikki_mixin_uc.tmp"
+    cat "$nikki_mixin_uc.tmp" > "$nikki_mixin_uc"
+    rm -f "$nikki_mixin_uc.tmp"
+    grep -qF "$geoip_read_new" "$nikki_mixin_uc" || {
+      echo "Error: failed to add DAT fallback to nikki mixin.uc" >&2
+      exit 1
+    }
+    echo "nikki mixin.uc -> geoip_format fallback 'dat' (survives sysupgrade with kept config)"
     grep -qF "'geox-url'" "$nikki_mixin_uc" || {
       echo "Error: nikki geox config generation changed; geo reference needs review" >&2
       exit 1
@@ -577,7 +595,44 @@ fi
 ### hostupdater（官方 GxxkX/hostupdater main，自带 LuCI 页面与 zh-cn 语言包）###
 if package_enabled hostupdater; then
   clone_repository https://github.com/GxxkX/hostupdater main package/hostupdater
+
+  # 每次 update / update-source / backup 都调 backup_hosts()，官方用
+  # hosts.$(date +%Y%m%d_%H%M%S) 生成时间戳备份，定时更新久了会不断累积文件。
+  # 改为固定名 hosts.latest 覆盖（只保留更新前那一份），并清理历史时间戳备份；
+  # hosts.original 是首次安装时的原始 hosts 备份，唯一且被 merge_hosts /
+  # do_restore / LuCI action_status 引用，必须保留；清理 glob hosts.[0-9]* 不会误伤它。
+  hu_bin="package/hostupdater/files/usr/bin/hostupdater"
+  hu_anchor='    cp "$HOSTS_FILE" "$BACKUP_DIR/hosts.$(date +%Y%m%d_%H%M%S)"'
+  grep -qF "$hu_anchor" "$hu_bin" || {
+    echo "Error: hostupdater backup_hosts() changed; keep-latest patch needs review" >&2
+    exit 1
+  }
+  python3 - "$hu_bin" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+old = '    cp "$HOSTS_FILE" "$BACKUP_DIR/hosts.$(date +%Y%m%d_%H%M%S)"\n    log "已备份当前hosts文件"'
+new = '''    cp "$HOSTS_FILE" "$BACKUP_DIR/hosts.latest"
+    for old_backup in "$BACKUP_DIR"/hosts.[0-9]*; do
+        [ -f "$old_backup" ] && rm -f "$old_backup"
+    done
+    log "已备份当前hosts文件（只保留最新一份）"'''
+assert s.count(old) == 1, 'unexpected backup_hosts block'
+s = s.replace(old, new, 1)
+assert 'hosts.$(date' not in s, 'timestamp backup still present'
+open(p, 'w', encoding='utf-8').write(s)
+PY
+  grep -qF 'cp "$HOSTS_FILE" "$BACKUP_DIR/hosts.latest"' "$hu_bin" || {
+    echo "Error: failed to apply hostupdater keep-latest backup patch" >&2
+    exit 1
+  }
+  sh -n "$hu_bin" || {
+    echo "Error: hostupdater script syntax broken after patch" >&2
+    exit 1
+  }
+  echo "hostupdater backup_hosts -> hosts.latest (keep latest only, prune timestamped backups)"
 fi
+
 
 ### PassWall & OpenClash ###
 

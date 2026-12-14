@@ -118,7 +118,9 @@
 
 ### 8.2 本轮落地（不改 Nikki 运行结构，不带 .dat 数据进固件）
 
-**(1) 默认 DAT**：`Roc-script.sh` 在克隆后的 `feeds/nikki/nikki/files/nikki.conf` 的 `config mixin 'mixin'` 段精确插入一行 `option 'geoip_format' 'dat'`，用重定向写回避免 `sed -i` 权限噪音；插入前校验上游尚未定义 `geoip_format`，插入后校验恰好 1 处。选"改包内默认配置文件"而非 uci-defaults 注入：与官方配置同源、不产生运行时覆盖脚本；`/etc/config/nikki` 在 `Package/nikki/conffiles` 里，用户后续可在 LuCI「Mixin → GeoX Config」改回 mmdb，sysupgrade 保留配置不会覆盖用户值。
+**(1) 默认 DAT**：`Roc-script.sh` 在克隆后的 `feeds/nikki/nikki/files/nikki.conf` 的 `config mixin 'mixin'` 段精确插入一行 `option 'geoip_format' 'dat'`，用重定向写回；插入前校验上游尚未定义 `geoip_format`，插入后校验恰好 1 处。选"改包内默认配置"而非 uci-defaults 注入：与官方配置同源、不产生运行时覆盖脚本；`/etc/config/nikki` 在 `Package/nikki/conffiles` 里，用户可在 LuCI 改回 mmdb，sysupgrade 不覆盖用户值。
+
+**额外补了代码层兜底**：`sysupgrade` 保留旧 `/etc/config/nikki` 时，旧配置里没有 `geoip_format` 这个新选项，`uci.get` 返回 null → `geodata-mode` 被 `trim_all` 删掉 → 回退 mihomo 默认的 mmdb 模式，DAT 就失效了。所以脚本同时把 `mixin.uc` 的 `const geoip_format = uci.get('nikki', 'mixin', 'geoip_format');` 改成 `... || 'dat';`（带改前锚点与改后结果双重校验）。这是代码层默认值、不改 UCI、不注入 uci-defaults；用户显式在 LuCI 设为 mmdb 时仍尊重用户值。由此"首次刷机 / 恢复出厂 / sysupgrade 保留配置"三条路径都默认 DAT。
 
 **(2) 读取目录改到 `/usr/share/v2ray`**：mihomo 的 geodata 路径写死在 `-d` 指定的 homeDir，Config 里**没有独立 geodata 目录项**；硬改 `-d` 会连带把 `config.yaml`、`providers/` 一起搬走，并与 `nikki` 包 Makefile 的 4 条 `$(INSTALL_DIR) .../etc/nikki/run*` 冲突（apk 目录/软链接归属冲突、订阅缓存目录缺失）。所以不动 Nikki 结构，改为在 `package/base-files/files` 下建**目录级引用**：
 
@@ -132,7 +134,7 @@
 
 前两个别名把 `/usr/share/v2ray` 变成 mihomo 可直接读的 geo 库目录（因 `EqualFold`，其实直接以该目录为 home 也能命中小写文件）；后两个把 Nikki 的读取落进该目录。LibWrt `package/base-files/Makefile` 的 `$(CP) ./files/* $(1)/`（`CP:=cp -fpR`，保留 symlink）复制进 rootfs；`/etc/nikki/run` 真实目录仍由 `nikki` 包 `$(INSTALL_DIR)` 创建，两者合并无冲突。**没有 UCI 写入、没有 uci-defaults 注入、没有任何 .dat 数据进固件**，与"geo 不编译进固件"口径一致。
 
-**(3) 防失配校验**：7 条上游只读校验（`HOME_DIR`、`RUN_DIR`、`-d "$RUN_DIR"`、`config['geodata-mode']` 生成式、`'geox-url'`、mosdns 的 `v2dat_dir`、`config mixin 'mixin'` 段）+ 插入后 3 重自检；任一不符报错终止。已在 main/v5/v1.19.35 真实源码副本上模拟执行：全部通过，`nikki.conf` 第 27 行正确插入、4 个链接与两个空目录正确生成、stderr 无噪音、`bash -n` 通过。
+**(3) 防失配校验**：8 条上游只读校验（`HOME_DIR`、`RUN_DIR`、`-d "$RUN_DIR"`、`config['geodata-mode']` 生成式、`geoip_format` 读取式、`'geox-url'`、mosdns 的 `v2dat_dir`、`config mixin 'mixin'` 段）（`HOME_DIR`、`RUN_DIR`、`-d "$RUN_DIR"`、`config['geodata-mode']` 生成式、`'geox-url'`、mosdns 的 `v2dat_dir`、`config mixin 'mixin'` 段）+ 插入后 3 重自检；任一不符报错终止。已在 main/v5/v1.19.35 真实源码副本上模拟执行：全部通过，`mixin.uc` 第 193 行正确改为 `|| 'dat'` 兜底、`nikki.conf` 第 27 行正确插入、4 个链接与两个空目录正确生成、stderr 无噪音、`bash -n` 通过。
 
 ### 8.3 两处行为变化
 
@@ -156,3 +158,41 @@
 **若以后要全量国家库**：把 mosdns 的 `geoip_type` 从 `geoip-only-cn-private` 改成 `geoip`（Loyalsoldier 全量 `geoip.dat`），两边同时受益、仍是同一份文件；但那会改 mosdns 的默认设置，需明确指示。当前按"不改默认设置 + 单一数据源"的取舍保持精简版。
 
 **版本状态**：本轮只改配置与脚本，**未触发编译**；`zn-m2-nowifi-nss-aurora` 现有 Release `ZN-M2-NoWiFi-FullNSS`（第三版）不含 DAT 默认值与目录级引用，需重新编译才生效。触发时 `replacesArtifacts: true` 会整体替换该 Tag 资产，想保留第三版请先下载备份。
+
+
+---
+
+## 十、hostupdater 备份只保留最新
+
+官方 `files/usr/bin/hostupdater` 的 `backup_hosts()` 在每次 `update` / `update-source` / `backup`（定时 cron 也会调 `update`）时执行 `cp "$HOSTS_FILE" "$BACKUP_DIR/hosts.$(date +%Y%m%d_%H%M%S)"`，长期定时更新会在 `/etc/hostupdater/backup/` 累积大量时间戳文件。备份的是**更新前的 `/etc/hosts`**，不是订阅链接本身；LuCI 层只引用 `hosts.original`（`action_status` 的 backup 字段、`action_restore`），不引用任何时间戳备份。
+
+`Roc-script.sh` 的 hostupdater 克隆块内精确改写 `backup_hosts()`：固定名 `hosts.latest` 覆盖（只保留更新前那一份）+ 清理历史 `hosts.[0-9]*` 时间戳备份；`hosts.original`（首次安装原始 hosts 备份，唯一，被 `merge_hosts`、`do_restore`、LuCI `action_status` 引用）完整保留，清理 glob 不会误伤。带前置锚点校验、改后残留校验与 `sh -n` 语法校验；已在真实源码副本上模拟并实跑 `backup_hosts` 多次：历史时间戳备份被清理，连续更新后目录恒为 `hosts.latest` + `hosts.original` 两个文件。
+
+日志文件 `/var/log/hostupdater.log` 也会持续增长，但 LuCI 已有「清空日志」按钮、且属未提及范围，本轮未改。
+
+---
+
+## 十一、以后插件版本更新、再编译新固件，这些修改还能生效吗？
+
+**结论：上游结构不变就继续生效；结构变了会明确报错终止（fail-fast），不会静默产出错误固件，但需要人工按新上游调整脚本，不会自动适配。**
+
+### 11.1 机制前提
+
+仓库 README 明确「固件构建只会拉取设备配置和 `General.config` 中实际启用的第三方软件包，并始终使用对应分支的最新提交」，每次构建还会把实际 commit 写进 `<前缀>.third-party-sources.txt`。`clone_repository` 用 `--depth=1 --branch <branch>` 每次拉最新，`Roc-script.sh` 的所有改写都发生在**克隆之后、对当次源码副本**执行。所以"以后编译新固件"不是复用旧源码，而是对**新版源码重新做一遍同样的改写**；不存在"补丁只打了一次、以后失效"的问题。
+
+| 类别 | 代表性改动 | 依赖什么 | 上游更新后 |
+|---|---|---|---|
+| 配置符号 | `General.config` 的 `=y`/`=n`（含恢复的 `INCLUDE_*`、`haproxy`） | Kconfig 符号名不变 | 一直生效；`=n` 显式关闭，defconfig 不会静默加回。若上游新增/改名符号，产物核查会发现 |
+| 通用机制（几乎不依赖上游行） | `package/base-files/files` 下的 4 个符号链接与 2 个空目录、DTS `q6_region`/`&wifi`/`DEVICE_PACKAGES` 裁剪、默认 IP/hostname | LibWrt 的 `$(CP) ./files/*`（`CP:=cp -fpR`）、DTS 字符串 | 只要构建规则与字符串不变就一直生效；DTS 类改动带残留校验 |
+| 字符串敏感 + fail-fast | mosdns `LUCI_DEPENDS` 去 geo；PassWall2 Makefile 去 geo 依赖行 / 4 条 `select` / `LUCI_DEPENDS` 首尾 / `prompt "Basic Core"`；PassWall2 6 条 geo 引用校验；Nikki 8 条只读校验；hostupdater `backup_hosts` 锚点 | 上游文件的**精确字符串/缩进/目录层级** | 结构不变→照常生效；结构变了→在「Load Custom Configuration」步骤打印 `Error: ...` 并退出，后续编译/发布全部跳过 |
+| 版本数字无关 | Nikki `mixin.uc` 的 DAT 兜底、`nikki.conf` 插入、Lucky 小满动态版本解析 | 段名/生成式/发布站目录命名 | 不含版本号；Lucky 用正则排除 beta 并动态取最新稳定版，不写死 3.8.1 |
+
+### 11.2 诚实说明三个边界
+
+1. **误报也是"失败"**：上游仅调了缩进、URL 参数或无关文案，也可能触发精确串校验失败，编译会停在加载配置阶段、不出固件。这是有意的取舍——宁可明确报错，也不静默产出"以为改了其实没改"的固件，与"稳定性第一"一致。上一轮 PassWall2 编译失败正是这类路径/结构问题（仓库目录层级差一层）的实证：脚本立刻报错退出，没有产出带错误配置的固件。
+2. **校验保证"命中预期结构"，不保证"新版语义没变"**：例如上游换了 geodata 文件名却恰好保留旧字符串、或新增了另一处 `select` 未被残留检查覆盖。所以每次第三方源 commit 明显前进后，建议照旧看 `third-party-sources.txt` 并在编译后做一次产物核查（前几轮就是这么做的）。
+3. **运行时持续性另算**：符号链接随 rootfs 进固件、每次新固件自带，无需重建；geo 数据由 mosdns 运行时下载，与 Nikki/PassWall2 版本无关（只与 mosdns v5 的 `v2dat_dir` 有关，已校验）；PassWall2 核心走 LuCI「App Update」在线装，**每次 sysupgrade 后要重装一次核心**，这是"不编译进固件"的固有代价，与插件版本更新无关；Nikki 的 DAT 默认值已加代码层兜底，sysupgrade 保留旧配置仍生效（见第八节）。
+
+### 11.3 一句话操作建议
+
+以后要编新固件时，照常手动运行工作流即可；若编译在「Load Custom Configuration」报 `Error: ... changed`，说明上游结构动了，按报错指出的文件核对新源码、更新 `Roc-script.sh` 的锚点/替换串再编译——不要绕过校验。
