@@ -496,6 +496,45 @@ if package_enabled luci-app-nikki nikki; then
     echo 'src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main' >> feeds.conf.default
   fi
   clone_repository https://github.com/nikkinikki-org/OpenWrt-nikki main feeds/nikki
+
+  ### geo 单一数据源：把 mosdns 下载到 /usr/share/v2ray 的 .dat 引用给 Nikki ###
+  # mihomo 由 nikki.init 以 `-d /etc/nikki/run` 启动（HOME_DIR=/etc/nikki、RUN_DIR=$HOME_DIR/run），
+  # geodata 文件名按大小写不敏感匹配 GeoSite.dat / GeoIP.dat，缺失时按 geox-url 自行下载。
+  # 这里在构建期只放两个只读符号链接与一个空目录（base-files/files 会被 $(CP) ./files/* $(1)/
+  # 复制进 rootfs，cp -fpR 保留 symlink），不写任何 UCI 默认值、不把 .dat 数据打进固件。
+  # 于是 mihomo 直接读 mosdns 运行时下载的那一份，无需再下自己的 geosite.dat / geoip.dat。
+  if package_enabled luci-app-mosdns mosdns; then
+    nikki_include="feeds/nikki/nikki/files/scripts/include.sh"
+    nikki_init="feeds/nikki/nikki/files/nikki.init"
+    nikki_mixin_uc="feeds/nikki/nikki/files/ucode/mixin.uc"
+    mosdns_uc="package/luci-app-mosdns/root/usr/share/mosdns/mosdns.uc"
+    grep -qF 'HOME_DIR="/etc/nikki"' "$nikki_include" || {
+      echo "Error: nikki HOME_DIR changed; geo symlink target invalid" >&2
+      exit 1
+    }
+    grep -qF 'RUN_DIR="$HOME_DIR/run"' "$nikki_include" || {
+      echo "Error: nikki RUN_DIR changed; geo symlink target invalid" >&2
+      exit 1
+    }
+    grep -qF -- '-d "$RUN_DIR"' "$nikki_init" || {
+      echo "Error: nikki mihomo home dir option changed; geo symlink target invalid" >&2
+      exit 1
+    }
+    grep -qF "'geox-url'" "$nikki_mixin_uc" || {
+      echo "Error: nikki geox config generation changed; geo reference needs review" >&2
+      exit 1
+    }
+    grep -qF "let v2dat_dir = '/usr/share/v2ray'" "$mosdns_uc" || {
+      echo "Error: mosdns geo dir changed; geo reference needs review" >&2
+      exit 1
+    }
+
+    files_root="package/base-files/files"
+    mkdir -p "$files_root/usr/share/v2ray" "$files_root/etc/nikki/run"
+    ln -sfn /usr/share/v2ray/geosite.dat "$files_root/etc/nikki/run/GeoSite.dat"
+    ln -sfn /usr/share/v2ray/geoip.dat "$files_root/etc/nikki/run/GeoIP.dat"
+    echo "geo single-source OK: /etc/nikki/run/{GeoSite,GeoIP}.dat -> /usr/share/v2ray/{geosite,geoip}.dat (mosdns)"
+  fi
 fi
 
 ### hostupdater（官方 GxxkX/hostupdater main，自带 LuCI 页面与 zh-cn 语言包）###
