@@ -513,6 +513,18 @@ if package_enabled luci-app-passwall2; then
   rm -rf feeds/luci/applications/luci-app-passwall2
   clone_repository https://github.com/Openwrt-Passwall/openwrt-passwall2 main package/luci-app-passwall2
 
+  # 仓库根目录只有 luci-app-passwall2/ 是实际包目录（根下无 Makefile），
+  # 必须把该子目录提升为 package/luci-app-passwall2 本身，否则下面所有 Makefile /
+  # 默认配置 / uci 脚本路径都会落空，且 OpenWrt 包扫描找不到该包。
+  # record_git_revision 已在 clone_repository 内按原 target_dir 记录过 commit。
+  mv package/luci-app-passwall2 package/pw2-repo-tmp
+  mv package/pw2-repo-tmp/luci-app-passwall2 package/luci-app-passwall2
+  rm -rf package/pw2-repo-tmp
+  [ -f package/luci-app-passwall2/Makefile ] || {
+    echo "Error: failed to lift luci-app-passwall2 package dir from cloned repo" >&2
+    exit 1
+  }
+
   pw2_makefile="package/luci-app-passwall2/Makefile"
 
   # (1) geo 规则库与 geoview 不编译进固件：官方 LUCI_DEPENDS 用 + 强选，

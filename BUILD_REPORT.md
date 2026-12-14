@@ -101,6 +101,16 @@
 
 ---
 
+## 七之二、首次编译失败复盘（已修复，待重新编译）
+
+Run `49387359143`（基于 `fc26276`）在「Load Custom Configuration」步骤失败，`Download DL` / `Compile` / `Release` 全部跳过，**没有产物、没有改动 `ZN-M2-NoWiFi-PassWall2` Tag**。
+
+根因（已用真实仓库结构本地复现确证）：`clone_repository` 把 `openwrt-passwall2` 整仓库克隆到 `package/luci-app-passwall2`，而该仓库根下**没有 Makefile**，实际包目录是仓库内一层 `luci-app-passwall2/`。脚本按 `package/luci-app-passwall2/Makefile` 等路径做 sed/校验，全部落空，触发 `Error: unexpected luci-app-passwall2 LUCI_DEPENDS in package/luci-app-passwall2/Makefile` 退出；同时 `0_default_config`、`app.sh` 等 geo 校验路径也差一层。此前"真实 Makefile 副本模拟"用了错误的目录层级，未覆盖克隆后的实际结构，属验证失误。
+
+修复：`Roc-script.sh` 在克隆后把仓库内 `luci-app-passwall2/` 子目录**提升**为 `package/luci-app-passwall2` 本身（与 mosdns 块同样的做法），并加 `[ -f .../Makefile ]` 断言；`record_git_revision` 在 `clone_repository` 内已按原 target_dir 记录 commit，不受影响。已在还原的真实仓库结构上复现：修复前必现上述报错，修复后 geo/核心 selects 删除与 6 条 geo 引用校验全部通过、`bash -n` 通过。
+
+**当前状态**：修复已提交，但**未重新触发编译**；确认后再手动运行 `ZN-M2-NoWiFi-Custom`（分支选本分支、`lucky_version=auto`）。
+
 ## 八、本分支相对 `zn-m2-nowifi-nss-aurora` 的替换说明
 
 | 项 | `zn-m2-nowifi-nss-aurora`（已编译三版） | 本分支 `zn-m2-nowifi-nss-passwall2` |
