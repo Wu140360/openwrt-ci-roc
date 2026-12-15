@@ -83,6 +83,9 @@ jobs:
       version_info: ${{ steps.source.outputs.version_info }}
       version_kernel: ${{ steps.source.outputs.version_kernel }}
       build_timestamp: ${{ steps.variables.outputs.build_timestamp }}
+      build_commit_info: ${{ steps.variables.outputs.build_commit_info }}
+      build_commit_sha: ${{ steps.variables.outputs.build_commit_sha }}
+      source_commit: ${{ steps.variables.outputs.source_commit }}
 
     steps:
     - name: Check Server Performance(检查服务器性能)
@@ -221,13 +224,22 @@ jobs:
         # 每次编译都取构建当下的北京时间，随 job output 传到 Release 描述；
         # 与 Roc-script.sh 写入状态页的 BUILD_TIMESTAMP 同一次构建、同一时区。
         BUILD_TIMESTAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"
+        # 「🧊 固件版本」栏本次编译记录：取当次 CI 仓库 HEAD 的作者/内容/hash，
+        # 不使用主源码最后 commit 的旧时间；主源码 commit 也按当次实际拉取记录。
+        BUILD_COMMIT_SHA="$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)"
+        BUILD_COMMIT_INFO="$(git -C "$GITHUB_WORKSPACE" show -s --format='作者: %an<br/>内容: %s<br/>hash: %H' HEAD)"
+        SOURCE_COMMIT="$(git -C "$OPENWRT_PATH" rev-parse --short HEAD)"
         {
           echo "artifact_name=$ARTIFACT_NAME"
           echo "ccache_key=$CCACHE_KEY"
           echo "staging_key=$STAGING_KEY"
           echo "build_timestamp=$BUILD_TIMESTAMP"
+          echo "build_commit_info=$BUILD_COMMIT_INFO"
+          echo "build_commit_sha=$BUILD_COMMIT_SHA"
+          echo "source_commit=$SOURCE_COMMIT"
         } >> "$GITHUB_OUTPUT"
         echo "Build timestamp -> $BUILD_TIMESTAMP (Asia/Shanghai)"
+        echo "Build commit -> ${BUILD_COMMIT_SHA:0:7}; source commit -> $SOURCE_COMMIT"
 
     - name: Cache Ccache(缓存编译结果)
       uses: actions/cache@v4
@@ -409,11 +421,12 @@ jobs:
           - 💝 源码分支: ${{ inputs.repo_branch }}
           - 🌐 默认地址: **192.168.2.1**
           - 🔑 默认密码: none
-          - 🕒 本次编译时间：**${{ needs.Build.outputs.build_timestamp }}**（北京时间）
           ### 🧊 固件版本
           - 固件内核版本：**${{ needs.Build.outputs.version_kernel }}**
-          - 固件编译前最后一次➦[主源码](${{ inputs.repo_url }})更新记录
-          - ${{ needs.Build.outputs.version_info }}
+          - 编译时间：**${{ needs.Build.outputs.build_timestamp }}**（北京时间）
+          - 本次编译：[${{ github.repository }}](${{ github.server_url }}/${{ github.repository }})/${{ github.ref_name }} @ ${{ needs.Build.outputs.build_commit_sha }}
+          - ${{ needs.Build.outputs.build_commit_info }}
+          - 主源码：${{ inputs.repo_url }} / ${{ inputs.repo_branch }} @ ${{ needs.Build.outputs.source_commit }}（本次实际拉取，详见 third-party-sources.txt）
 
   Cleanup:
     runs-on: ubuntu-24.04
