@@ -140,7 +140,9 @@ firmware_version_anchor="_('Firmware Version'), (L.isObject(boardinfo.release) ?
 grep -Fq "$firmware_version_anchor" "$luci_system_js" || { echo "Error: LuCI firmware version anchor was not found in $luci_system_js" >&2; exit 1; }
 # 每次编译都取构建当下的时间（workflow 已设 TZ=Asia/Shanghai），运行时求值，
 # 不写死、不缓存；同时打印到构建日志并校验确实写入 10_system.js，便于逐次核对。
-BUILD_TIMESTAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"
+# 与 workflow 的「🧊 固件版本」栏共用同一个 BUILD_TIMESTAMP（Generate Variables 写入 GITHUB_ENV）；
+# 本地直接运行脚本时没有该变量，则退化为自行取当下时间，不影响可重复性。
+BUILD_TIMESTAMP="${BUILD_TIMESTAMP:-$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')}"
 echo "Build timestamp -> $BUILD_TIMESTAMP (Asia/Shanghai)"
 sed -i "s#_('Firmware Version'), (L\.isObject(boardinfo\.release) ? boardinfo\.release\.description + ' / ' : '') + (luciversion || ''),# \
             _('Firmware Version'),\n \
@@ -249,8 +251,8 @@ git_sparse_clone() {
 
 # Aria2 & nginx & Go & DDNS & frp & UPnP & Wol
 # 保留仓库原有的 golang 覆盖：laipeng668/packages@master 为 Go 1.27，
-# 与 mosdns v5 官方构建（go1.27 SDK）、nikki 的 mihomo/yq 等 Go 源码包一致，
-# 避免用 feed 自带的 Go 1.26 编译失败。golang/host 只参与编译，不进入固件。
+# 与 mosdns v5 官方构建（go1.27 SDK）一致，避免用 feed 自带的 Go 1.26 编译失败。
+# golang/host 只参与编译，不进入固件。
 rm -rf feeds/packages/lang/golang
 git_sparse_clone master https://github.com/laipeng668/packages lang/golang
 mv package/golang feeds/packages/lang/golang
@@ -495,110 +497,9 @@ if package_enabled luci-app-mosdns mosdns; then
   echo "luci-app-mosdns LUCI_DEPENDS -> v2ray-geoip/geosite removed (geo data fetched at runtime)"
 fi
 
-### Nikki（官方 nikkinikki-org/OpenWrt-nikki main，作为 feed 拉取最新）###
-# 官方 README 的编译方式就是 src-git 加到 feeds.conf.default；此处 clone 到 feeds/nikki，
-# 末尾的 `feeds update -i -a` 会重建该 feed 索引，`feeds install -a` 安装其包定义。
-# nikki 依赖的 +mihomo 由同 feed 的 mihomo-meta（PROVIDES:=mihomo，DEFAULT_VARIANT:=1）满足。
-if package_enabled luci-app-nikki nikki; then
-  if ! grep -q '^src-git nikki ' feeds.conf.default; then
-    echo 'src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main' >> feeds.conf.default
-  fi
-  clone_repository https://github.com/nikkinikki-org/OpenWrt-nikki main feeds/nikki
-
-  ### geo 单一数据源：Nikki 默认 DAT 格式 + 读取目录改到 mosdns 的 /usr/share/v2ray ###
-  # (1) 默认 DAT：官方 mixin.uc 用 nikki.mixin.geoip_format 生成 geodata-mode（'dat' -> true），
-  #     mihomo 经 hub/executor.updateGeneral -> geodata.SetGeodataMode 后由 InitGeoIP 走 dat 分支。
-  #     直接在包内默认配置 nikki.conf 的 mixin 段插一行，不用 uci-defaults 运行时覆盖；
-  #     /etc/config/nikki 在 conffiles 里，用户后续可在 LuCI 改回 mmdb，sysupgrade 保留配置不覆盖。
-  # (2) 目录级引用：mihomo 的 geodata 路径固定在 `-d` 指定的 homeDir（nikki.init 用 RUN_DIR，
-  #     同时也是 config.yaml / providers 所在），Config 里没有独立 geodata 目录项；硬改 -d 会
-  #     连带搬走运行目录并破坏 nikki 包的 INSTALL_DIR，故不动 Nikki 结构，改为把
-  #     /usr/share/v2ray 变成 mihomo 可直接读的 geo 库目录（目录内放大小写别名），
-  #     Nikki 侧两个链接指到该目录内的同名文件。mihomo 的 GeoSite()/GeoIP() 用 EqualFold
-  #     匹配文件名，实际上即便直接以该目录为 home 也能命中小写文件。
-  #     链接与空目录都放 package/base-files/files，由 base-files 的 $(CP) ./files/* $(1)/
-  #     （CP:=cp -fpR，保留 symlink）复制进 rootfs；不带任何 .dat 数据进固件。
-  if package_enabled luci-app-mosdns mosdns; then
-    nikki_include="feeds/nikki/nikki/files/scripts/include.sh"
-    nikki_init="feeds/nikki/nikki/files/nikki.init"
-    nikki_mixin_uc="feeds/nikki/nikki/files/ucode/mixin.uc"
-    nikki_conf="feeds/nikki/nikki/files/nikki.conf"
-    mosdns_uc="package/luci-app-mosdns/root/usr/share/mosdns/mosdns.uc"
-    grep -qF 'HOME_DIR="/etc/nikki"' "$nikki_include" || {
-      echo "Error: nikki HOME_DIR changed; geo symlink target invalid" >&2
-      exit 1
-    }
-    grep -qF 'RUN_DIR="$HOME_DIR/run"' "$nikki_include" || {
-      echo "Error: nikki RUN_DIR changed; geo symlink target invalid" >&2
-      exit 1
-    }
-    grep -qF -- '-d "$RUN_DIR"' "$nikki_init" || {
-      echo "Error: nikki mihomo home dir option changed; geo symlink target invalid" >&2
-      exit 1
-    }
-    grep -qF "config['geodata-mode'] = geoip_format == null ? null : geoip_format == 'dat'" "$nikki_mixin_uc" || {
-      echo "Error: nikki geodata-mode generation changed; DAT default needs review" >&2
-      exit 1
-    }
-    # sysupgrade 保留 /etc/config/nikki 时，旧配置里没有 geoip_format 这个新选项，
-    # uci.get 返回 null -> geodata-mode 被 trim_all 删掉 -> 回退 mihomo 默认的 mmdb 模式。
-    # 在代码层给 geoip_format 加 'dat' 兜底（不改 UCI、不注入 uci-defaults），
-    # 用户显式在 LuCI 设为 mmdb 时仍尊重用户值。
-    geoip_read_old="const geoip_format = uci.get('nikki', 'mixin', 'geoip_format');"
-    geoip_read_new="const geoip_format = uci.get('nikki', 'mixin', 'geoip_format') || 'dat';"
-    grep -qF "$geoip_read_old" "$nikki_mixin_uc" || {
-      echo "Error: nikki geoip_format read changed; DAT fallback needs review" >&2
-      exit 1
-    }
-    sed "s#const geoip_format = uci.get('nikki', 'mixin', 'geoip_format');#const geoip_format = uci.get('nikki', 'mixin', 'geoip_format') || 'dat';#" "$nikki_mixin_uc" > "$nikki_mixin_uc.tmp"
-    cat "$nikki_mixin_uc.tmp" > "$nikki_mixin_uc"
-    rm -f "$nikki_mixin_uc.tmp"
-    grep -qF "$geoip_read_new" "$nikki_mixin_uc" || {
-      echo "Error: failed to add DAT fallback to nikki mixin.uc" >&2
-      exit 1
-    }
-    echo "nikki mixin.uc -> geoip_format fallback 'dat' (survives sysupgrade with kept config)"
-    grep -qF "'geox-url'" "$nikki_mixin_uc" || {
-      echo "Error: nikki geox config generation changed; geo reference needs review" >&2
-      exit 1
-    }
-    grep -qF "let v2dat_dir = '/usr/share/v2ray'" "$mosdns_uc" || {
-      echo "Error: mosdns geo dir changed; geo reference needs review" >&2
-      exit 1
-    }
-    grep -qF "config mixin 'mixin'" "$nikki_conf" || {
-      echo "Error: nikki.conf mixin section changed; DAT default insertion aborted" >&2
-      exit 1
-    }
-    if grep -q 'geoip_format' "$nikki_conf"; then
-      echo "Error: upstream nikki.conf already defines geoip_format; review before overriding" >&2
-      exit 1
-    fi
-    sed "/^config mixin 'mixin'$/a\\	option 'geoip_format' 'dat'" "$nikki_conf" > "$nikki_conf.tmp"
-    cat "$nikki_conf.tmp" > "$nikki_conf"
-    rm -f "$nikki_conf.tmp"
-    grep -qF "option 'geoip_format' 'dat'" "$nikki_conf" || {
-      echo "Error: failed to set nikki default geoip_format=dat in nikki.conf" >&2
-      exit 1
-    }
-    [ "$(grep -c 'geoip_format' "$nikki_conf")" -eq 1 ] || {
-      echo "Error: duplicate geoip_format in nikki.conf" >&2
-      exit 1
-    }
-    echo "nikki.conf -> default geoip_format=dat (geodata-mode=true, user-overridable)"
-
-    files_root="package/base-files/files"
-    geo_dir="$files_root/usr/share/v2ray"
-    mkdir -p "$geo_dir" "$files_root/etc/nikki/run"
-    # /usr/share/v2ray 成为 mihomo 可直接读的 geo 库目录：大小写别名指向 mosdns 下载的小写文件
-    ln -sfn geosite.dat "$geo_dir/GeoSite.dat"
-    ln -sfn geoip.dat "$geo_dir/GeoIP.dat"
-    # Nikki 的 homeDir 仍为 /etc/nikki/run，两个链接把读取落到上面的目录
-    ln -sfn /usr/share/v2ray/GeoSite.dat "$files_root/etc/nikki/run/GeoSite.dat"
-    ln -sfn /usr/share/v2ray/GeoIP.dat "$files_root/etc/nikki/run/GeoIP.dat"
-    echo "geo single-source OK: nikki -> /usr/share/v2ray/{GeoSite,GeoIP}.dat -> {geosite,geoip}.dat (mosdns)"
-  fi
-fi
+### Nikki feed 已随 PassWall2 替换一并移除（不再追加 src-git nikki、不再克隆 feeds/nikki）###
+# 代理改由 Openwrt-Passwall/openwrt-passwall2@main 提供；mihomo-meta / yq / nikki 及
+# luci-app-nikki / luci-i18n-nikki-zh-cn 在 General.config 中全部 =n。
 
 ### hostupdater（官方 GxxkX/hostupdater main，自带 LuCI 页面与 zh-cn 语言包）###
 if package_enabled hostupdater; then
@@ -641,7 +542,6 @@ PY
   echo "hostupdater backup_hosts -> hosts.latest (keep latest only, prune timestamped backups)"
 fi
 
-
 ### PassWall & OpenClash ###
 
 if package_enabled luci-app-passwall luci-app-passwall2; then
@@ -658,6 +558,93 @@ fi
 if package_enabled luci-app-passwall2; then
   rm -rf feeds/luci/applications/luci-app-passwall2
   clone_repository https://github.com/Openwrt-Passwall/openwrt-passwall2 main package/luci-app-passwall2
+
+  # 仓库根目录只有 luci-app-passwall2/ 是实际包目录（根下无 Makefile），
+  # 必须把该子目录提升为 package/luci-app-passwall2 本身，否则下面所有 Makefile /
+  # 默认配置 / uci 脚本路径都会落空，且 OpenWrt 包扫描找不到该包。
+  # record_git_revision 已在 clone_repository 内按原 target_dir 记录过 commit。
+  mv package/luci-app-passwall2 package/pw2-repo-tmp
+  mv package/pw2-repo-tmp/luci-app-passwall2 package/luci-app-passwall2
+  rm -rf package/pw2-repo-tmp
+  [ -f package/luci-app-passwall2/Makefile ] || {
+    echo "Error: failed to lift luci-app-passwall2 package dir from cloned repo" >&2
+    exit 1
+  }
+
+  pw2_makefile="package/luci-app-passwall2/Makefile"
+
+  # (1) geo 规则库与 geoview 不编译进固件：官方 LUCI_DEPENDS 用 + 强选，
+  #     写 =n 会被 make defconfig 拉回，必须在此精确删除。
+  #     geo 数据由 mosdns 运行时下载最新版；geoview 走 LuCI「App Update」在线安装。
+  sed -i -E '/^[[:space:]]*\+geoview \+v2ray-geoip \+v2ray-geosite \\$/d' "$pw2_makefile"
+  if grep -qE '\+geoview|\+v2ray-geoip|\+v2ray-geosite' "$pw2_makefile"; then
+    echo "Error: failed to strip geo depends from $pw2_makefile" >&2
+    exit 1
+  fi
+  grep -q '^LUCI_DEPENDS:=+coreutils ' "$pw2_makefile" || {
+    echo "Error: unexpected luci-app-passwall2 LUCI_DEPENDS in $pw2_makefile" >&2
+    exit 1
+  }
+  grep -qE '^[[:space:]]*\+unzip[[:space:]]*$' "$pw2_makefile" || {
+    echo "Error: luci-app-passwall2 LUCI_DEPENDS tail changed (expected +unzip)" >&2
+    exit 1
+  }
+
+  # (2) 核心（xray / sing-box）不编译进固件：Basic Core 是非 optional choice，
+  #     aarch64 默认 Basic_Core_All 且用 select 强制两个核心包；Kconfig 的 select
+  #     会覆盖 .config 里的 =n，只写配置无效，必须删掉 choice 内 4 条 select。
+  sed -i -E '/^[[:space:]]*select PACKAGE_(xray-core|sing-box)$/d' "$pw2_makefile"
+
+  # (3) LibWrt 的 nftables 包只有 nftables-json / nftables-nojson 两个变体，
+  #     没有 PACKAGE_nftables 符号；固件已由 nftables-json 提供 /usr/sbin/nft，
+  #     删掉该 select 避免 Kconfig 未定义符号，也不影响 Nftables 透明代理。
+  sed -i -E '/^[[:space:]]*select PACKAGE_nftables$/d' "$pw2_makefile"
+
+  if grep -qE '^[[:space:]]*select PACKAGE_(xray-core|sing-box|nftables)$' "$pw2_makefile"; then
+    echo "Error: failed to strip core selects from $pw2_makefile" >&2
+    exit 1
+  fi
+  grep -q 'prompt "Basic Core"' "$pw2_makefile" || {
+    echo "Error: luci-app-passwall2 Basic Core choice changed unexpectedly" >&2
+    exit 1
+  }
+  echo "luci-app-passwall2 Makefile -> geo depends + core selects removed (cores via LuCI App Update)"
+
+  # (4) geo 单一数据源引用校验（只读，不改任何默认值）：
+  #     mosdns 的 mosdns.uc update 把 geoip.dat / geosite.dat 下载到 /usr/share/v2ray，
+  #     PassWall2 默认 v2ray_location_asset 就是该目录，app.sh 会给 xray/sing-box 核心
+  #     export V2RAY_LOCATION_ASSET / XRAY_LOCATION_ASSET，geoview 与规则页也读同路径。
+  #     即两边天然引用同一份文件，无需软链接、无需改 UCI 默认设置。
+  #     这里逐项校验上游源码未改变路径/来源，若上游更新导致失配则明确报错终止。
+  pw2_default_config="package/luci-app-passwall2/root/usr/share/passwall2/0_default_config"
+  pw2_app_sh="package/luci-app-passwall2/root/usr/share/passwall2/app.sh"
+  pw2_geoview_lua="package/luci-app-passwall2/luasrc/model/cbi/passwall2/client/geoview.lua"
+  pw2_rule_update="package/luci-app-passwall2/root/usr/share/passwall2/rule_update.lua"
+  grep -qF "option v2ray_location_asset '/usr/share/v2ray/'" "$pw2_default_config" || {
+    echo "Error: passwall2 default geo asset location changed; shared /usr/share/v2ray with mosdns broken" >&2
+    exit 1
+  }
+  grep -qF "option geosite_url 'https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat'" "$pw2_default_config" || {
+    echo "Error: passwall2 default geosite URL changed; no longer same source as mosdns" >&2
+    exit 1
+  }
+  grep -qF 'export V2RAY_LOCATION_ASSET=$(config_n_get @global_rules[0] v2ray_location_asset "/usr/share/v2ray/")' "$pw2_app_sh" || {
+    echo "Error: passwall2 app.sh no longer exports V2RAY_LOCATION_ASSET from global_rules" >&2
+    exit 1
+  }
+  grep -qF 'export XRAY_LOCATION_ASSET=$V2RAY_LOCATION_ASSET' "$pw2_app_sh" || {
+    echo "Error: passwall2 app.sh no longer exports XRAY_LOCATION_ASSET" >&2
+    exit 1
+  }
+  grep -qF '"v2ray_location_asset") or "/usr/share/v2ray/"' "$pw2_geoview_lua" || {
+    echo "Error: passwall2 geoview page no longer reads the shared geo dir" >&2
+    exit 1
+  }
+  grep -qF '"v2ray_location_asset") or "/usr/share/v2ray/"' "$pw2_rule_update" || {
+    echo "Error: passwall2 rule_update no longer targets the shared geo dir" >&2
+    exit 1
+  }
+  echo "geo single-source OK: mosdns /usr/share/v2ray/{geoip,geosite}.dat referenced by passwall2 (no extra download)"
 fi
 
 if package_enabled luci-app-openclash; then
@@ -670,3 +657,32 @@ fi
 
 ./scripts/feeds update -i -a
 ./scripts/feeds install -a
+
+### 修复 immortalwrt/packages@openwrt-25.12 的 rust host 构建：CI LLVM 产物已 404 ###
+# 现象：shadowsocks-rust（luci-app-passwall2_INCLUDE_Shadowsocks_Rust_Client=y）拉起
+# feeds/packages/lang/rust host 编译，其 HOST_CONFIGURE_ARGS 硬编码
+# `--set=llvm.download-ci-llvm=true`，x.py 会去下载
+# https://ci-artifacts.rust-lang.org/rustc-builds/<commit>/rust-dev-1.96.1-x86_64-unknown-linux-gnu.tar.xz
+# 旧 CI 产物已被清理（4 次 curl 404），报 `ERROR: failed to download llvm from ci`，
+# 最终 `package/feeds/packages/rust [host] failed to build` -> world Error 2。
+# OpenWrt 官方 openwrt/packages 的 lang/rust/Makefile（master 与 openwrt-25.12）都是
+# `--set=llvm.download-ci-llvm=false`（从源码构建 LLVM），immortalwrt 该分支改成 true 才会踩到。
+# 这里在 feeds install 之后精确改回官方取值，不动版本号、不动其他配置。
+if package_enabled luci-app-passwall2; then
+  rust_makefile="feeds/packages/lang/rust/Makefile"
+  if grep -qF -- '--set=llvm.download-ci-llvm=true' "$rust_makefile"; then
+    sed 's/--set=llvm.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' "$rust_makefile" > "$rust_makefile.tmp"
+    cat "$rust_makefile.tmp" > "$rust_makefile"
+    rm -f "$rust_makefile.tmp"
+    grep -qF -- '--set=llvm.download-ci-llvm=false' "$rust_makefile" || {
+      echo "Error: failed to disable rust download-ci-llvm in $rust_makefile" >&2
+      exit 1
+    }
+    echo "rust host build -> llvm.download-ci-llvm=false (OpenWrt official value; CI LLVM artifact 404)"
+  elif grep -qF -- '--set=llvm.download-ci-llvm=false' "$rust_makefile"; then
+    echo "rust host build -> llvm.download-ci-llvm already false (upstream fixed)"
+  else
+    echo "Error: rust Makefile llvm.download-ci-llvm setting changed; review before compiling" >&2
+    exit 1
+  fi
+fi
