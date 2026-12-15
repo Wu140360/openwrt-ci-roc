@@ -238,6 +238,8 @@ jobs:
           echo "build_commit_sha=$BUILD_COMMIT_SHA"
           echo "source_commit=$SOURCE_COMMIT"
         } >> "$GITHUB_OUTPUT"
+        # 同一个值同时供 Roc-script.sh 写入状态页，保证 Release「固件版本」栏与状态页时间戳一致。
+        echo "BUILD_TIMESTAMP=$BUILD_TIMESTAMP" >> "$GITHUB_ENV"
         echo "Build timestamp -> $BUILD_TIMESTAMP (Asia/Shanghai)"
         echo "Build commit -> ${BUILD_COMMIT_SHA:0:7}; source commit -> $SOURCE_COMMIT"
 

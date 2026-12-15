@@ -140,7 +140,9 @@ firmware_version_anchor="_('Firmware Version'), (L.isObject(boardinfo.release) ?
 grep -Fq "$firmware_version_anchor" "$luci_system_js" || { echo "Error: LuCI firmware version anchor was not found in $luci_system_js" >&2; exit 1; }
 # 每次编译都取构建当下的时间（workflow 已设 TZ=Asia/Shanghai），运行时求值，
 # 不写死、不缓存；同时打印到构建日志并校验确实写入 10_system.js，便于逐次核对。
-BUILD_TIMESTAMP="$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"
+# 与 workflow 的「🧊 固件版本」栏共用同一个 BUILD_TIMESTAMP（Generate Variables 写入 GITHUB_ENV）；
+# 本地直接运行脚本时没有该变量，则退化为自行取当下时间，不影响可重复性。
+BUILD_TIMESTAMP="${BUILD_TIMESTAMP:-$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')}"
 echo "Build timestamp -> $BUILD_TIMESTAMP (Asia/Shanghai)"
 sed -i "s#_('Firmware Version'), (L\.isObject(boardinfo\.release) ? boardinfo\.release\.description + ' / ' : '') + (luciversion || ''),# \
             _('Firmware Version'),\n \
