@@ -486,11 +486,6 @@ if package_enabled luci-app-nikki nikki; then
   clone_repository https://github.com/nikkinikki-org/OpenWrt-nikki main feeds/nikki
 fi
 
-### hostupdater（官方 GxxkX/hostupdater main，自带 LuCI 页面与 zh-cn 语言包）###
-if package_enabled hostupdater; then
-  clone_repository https://github.com/GxxkX/hostupdater main package/hostupdater
-fi
-
 ### PassWall & OpenClash ###
 
 if package_enabled luci-app-passwall luci-app-passwall2; then
