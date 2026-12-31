@@ -200,17 +200,6 @@ if grep -A8 '^define Device/zn_m2' target/linux/qualcommax/image/ipq60xx.mk | gr
 fi
 echo "zn_m2 DEVICE_PACKAGES -> empty (no WiFi)"
 
-# 默认 WebUI 主题 = Aurora（开机 uci-defaults 覆盖，避免被 default-settings 设为其它主题）
-mkdir -p files/etc/uci-defaults
-cat > files/etc/uci-defaults/99-znm2-aurora <<'EOF'
-#!/bin/sh
-uci -q set luci.main.mediaurlbase=/luci-static/aurora
-uci -q commit luci
-exit 0
-EOF
-chmod +x files/etc/uci-defaults/99-znm2-aurora
-echo "default LuCI theme -> Aurora"
-
 # 调节IPQ60XX的1.5GHz频率电压(从0.9375V提高到0.95V，过低可能导致不稳定，过高可能增加功耗和发热，具体数值需要根据实际情况调整)
 # sed -i 's/opp-microvolt = <937500>;/opp-microvolt = <950000>;/' target/linux/qualcommax/patches-6.12/0038-v6.16-arm64-dts-qcom-ipq6018-add-1.5GHz-CPU-Frequency.patch
 
@@ -339,6 +328,15 @@ if package_enabled luci-app-aurora-config; then
   clone_repository https://github.com/eamonxg/luci-app-aurora-config master feeds/luci/applications/luci-app-aurora-config
 fi
 
+# 默认主题由主题包自带的 uci-defaults 设置，不另行注入，避免重复 uci-defaults。
+# 上游若取消该机制则直接失败，而不是静默产出主题不对的固件。
+aurora_defaults="feeds/luci/themes/luci-theme-aurora/root/etc/uci-defaults/30_luci-theme-aurora"
+if [ ! -f "$aurora_defaults" ] || ! grep -q 'set luci.main.mediaurlbase=/luci-static/aurora' "$aurora_defaults"; then
+  echo "Error: Aurora theme no longer sets the default mediaurlbase; review theme handling" >&2
+  exit 1
+fi
+echo "default LuCI theme -> Aurora (theme package uci-defaults)"
+
 if package_enabled luci-app-openlist2 openlist2; then
   clone_repository https://github.com/laipeng668/luci-app-openlist2 main package/openlist2
 fi
@@ -464,8 +462,8 @@ if package_enabled luci-app-athena-led luci-i18n-athena-led-zh-cn; then
 fi
 
 ### mosdns（官方 sbwml/luci-app-mosdns v5，每次构建取分支最新提交）###
-# 该仓库根目录直接带 luci-app-mosdns / mosdns / geo2txt 三个包目录；
-# v2ray-geoip / v2ray-geosite 由 immortalwrt/packages@openwrt-25.12 的 net/v2ray-geodata 提供。
+# 该仓库根目录直接带 luci-app-mosdns / mosdns / geo2txt 三个包目录。
+# geoip.dat / geosite.dat 不编译进固件，改由官方 mosdns.uc update 运行时下载最新版。
 if package_enabled luci-app-mosdns mosdns; then
   clone_repository https://github.com/sbwml/luci-app-mosdns v5 package/mosdns-src
   for d in luci-app-mosdns mosdns geo2txt; do
@@ -473,6 +471,80 @@ if package_enabled luci-app-mosdns mosdns; then
     mv "package/mosdns-src/$d" "package/$d"
   done
   rm -rf package/mosdns-src
+
+  mosdns_luci_mk="package/luci-app-mosdns/Makefile"
+  mosdns_uci="package/luci-app-mosdns/root/etc/config/mosdns"
+  mosdns_init="package/luci-app-mosdns/root/etc/init.d/mosdns"
+  mosdns_uc="package/luci-app-mosdns/root/usr/share/mosdns/mosdns.uc"
+
+  # 1) 断开 LuCI 对 geo 数据包的强依赖。OpenWrt 的 "+pkg" 是 select，
+  #    仅在 .config 里写 =n 挡不住，必须改包定义；按 token 精确摘除并校验。
+  python3 - "$mosdns_luci_mk" <<'PYEOF'
+import sys
+p = sys.argv[1]
+lines = open(p, encoding='utf-8').read().splitlines(keepends=True)
+hits = [i for i, l in enumerate(lines) if l.startswith('LUCI_DEPENDS:=')]
+if len(hits) != 1:
+    raise SystemExit('Error: expected exactly one LUCI_DEPENDS line in ' + p)
+i = hits[0]
+tokens = lines[i].strip()[len('LUCI_DEPENDS:='):].split()
+drop = ('+v2ray-geoip', '+v2ray-geosite')
+missing = [t for t in drop if t not in tokens]
+if missing:
+    raise SystemExit('Error: mosdns LUCI_DEPENDS changed, missing ' + ','.join(missing))
+lines[i] = 'LUCI_DEPENDS:=' + ' '.join(t for t in tokens if t not in drop) + '\n'
+open(p, 'w', encoding='utf-8').writelines(lines)
+print('mosdns LUCI_DEPENDS: geo packages detached (' + ' '.join(t for t in tokens if t not in drop) + ')')
+PYEOF
+  if grep -qE 'v2ray-geoip|v2ray-geosite' "$mosdns_luci_mk"; then
+    echo "Error: mosdns LUCI_DEPENDS still pulls geo packages" >&2
+    exit 1
+  fi
+
+  # 2) 打开官方自带的每日更新（init.d 写 crontab -> mosdns.uc update）
+  sed -i "s/^\toption geo_auto_update '0'$/\toption geo_auto_update '1'/" "$mosdns_uci"
+  [ "$(grep -c "option geo_auto_update '1'" "$mosdns_uci")" -eq 1 ] || {
+    echo "Error: failed to enable mosdns geo auto update" >&2
+    exit 1
+  }
+  grep -q '/usr/share/mosdns/mosdns.uc update' "$mosdns_init" || {
+    echo "Error: mosdns init.d no longer schedules mosdns.uc update" >&2
+    exit 1
+  }
+
+  # 3) 校验官方运行时下载/解包路径没变（结构变了就 fail-fast，不静默降级）
+  grep -q "let v2dat_dir = '/usr/share/v2ray';" "$mosdns_uc" || {
+    echo "Error: mosdns.uc v2dat_dir changed; geo handling needs review" >&2
+    exit 1
+  }
+  grep -q 'function update_geodat()' "$mosdns_uc" || {
+    echo "Error: mosdns.uc update_geodat() missing; runtime geo update needs review" >&2
+    exit 1
+  }
+  grep -q 'geo2txt geoip' "$mosdns_uc" || {
+    echo "Error: mosdns.uc no longer uses geo2txt; geo2txt selection needs review" >&2
+    exit 1
+  }
+
+  # 4) 首次开机 / 升级后补齐 geo 数据：固件里没有 dat，若开机时网络未通就重试，
+  #    成功由官方 update 自带 sha256 校验；不阻塞开机，不新增常驻服务。
+  mkdir -p files/etc/uci-defaults
+  cat > files/etc/uci-defaults/99-znm2-geodata <<'EOF'
+#!/bin/sh
+# IP 地址库不进固件；缺失时后台取官方最新版（mosdns.uc update 自带 sha256 校验）。
+if [ -s /usr/share/v2ray/geoip.dat ] && [ -s /usr/share/v2ray/geosite.dat ]; then
+  exit 0
+fi
+(
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    /usr/share/mosdns/mosdns.uc update >> /var/log/mosdns_geodat.log 2>&1 && break
+    sleep 30
+  done
+) &
+exit 0
+EOF
+  chmod +x files/etc/uci-defaults/99-znm2-geodata
+  echo "geo database -> runtime latest (no data compiled into firmware)"
 fi
 
 ### Nikki（官方 nikkinikki-org/OpenWrt-nikki main，作为 feed 拉取最新）###

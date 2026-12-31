@@ -4,8 +4,8 @@
 - **源码仓库**：`laipeng668/LibWrt` `25.12-nss`（已拉取并阅读 `feeds.conf.default`、`target/linux/qualcommax/*`、`scripts/feeds` 等）
 - **编译工作流**：`.github/workflows/ZN-M2-NoWiFi-Custom.yml`，仅 `workflow_dispatch`，**push 不会触发编译**
 - **Release Tag / 产物前缀**：`ZN-M2-NoWiFi-FullNSS`
-- **当前状态**：已回滚到 `b491e1e`，按维护指令删除 hostupdater；**未触发任何编译**，等检查确认后再手动运行。
-- **维护记录**：回滚丢弃 `e1575ff` 之后的 8 个提交；本轮仅做「删除 hostupdater」这一项改动，配置 / 脚本 / 工作流 / 报告四处同步清理，无其它功能增减。
+- **当前状态**：已回滚到 `b491e1e` 并删除 hostupdater；随后按 12 条要求独立复核并补齐合规缺口，**未触发任何编译**。
+- **维护记录**：回滚丢弃 `e1575ff` 之后的 8 个提交。本轮**未采用**被丢弃提交的代码，而是重新拉取上游源码（`sbwml/luci-app-mosdns@v5`、`nikkinikki-org/OpenWrt-nikki@main`、`eamonxg/luci-theme-aurora@master`、`immortalwrt/luci|packages@openwrt-25.12`、`laipeng668/LibWrt@25.12-nss`）逐项核查后按需求重新实现，见第六、八节。
 
 ---
 
@@ -19,11 +19,11 @@
 | 4 | ttyd 终端 + 配置/调试工具 | `ttyd + luci-app-ttyd + luci-i18n-ttyd-zh-cn`；工具 `tmux/btop/nano-full/curl/ca-bundle/tcpdump/iperf3/ethtool/ip-full/coremark/usbutils/lsblk/blkid/fdisk/cfdisk/sgdisk/e2fsprogs/tune2fs/fstrim/hdparm/dmesg/mtr-nojson/nssinfo`（按要求用 btop 替换 htop；`btop` 来自 `immortalwrt/packages@openwrt-25.12` 的 `admin/btop` 1.4.7，依赖 `+libstdcpp` 由构建系统自动带入） | ✅ 各包已逐一在上游 feed / LibWrt `package/utils` 中核对定义存在 |
 | 5 | Aurora 主题、全部插件有 LuCI 页、全简体中文 | `luci-theme-aurora + luci-app-aurora-config + luci-i18n-aurora-config-zh-cn`，并写 `files/etc/uci-defaults/99-znm2-aurora` 锁定默认主题；`CONFIG_LUCI_LANG_zh_Hans=y`、`zh_Hant` 关闭，`luci-i18n-base-zh-cn` 及各插件 zh-cn 语言包逐一显式开启 | ✅ 见第三节 |
 | 6 | 齐全基本网络功能 | `ppp/ppp-mod-pppoe/luci-proto-ppp/luci-proto-ipv6/odhcp6c/odhcpd-ipv6only/firewall4/dnsmasq-full/ip-full/kmod-nft-tproxy/kmod-nft-socket/kmod-tun/kmod-inet-diag/kmod-dummy/yq/uclient-fetch/ucode` + NSS 默认包带来的 PPPoE/GRE/L2TPv2/PPTP/VXLAN/VLAN/Bridge/MAP-T/TUN6RD/TUNIPIP6/MATCH/MIRROR/IGS/Qdisc | ✅ |
-| 7 | mosdns / Nikki / upnp / 集客AC / wireguard / nlbwmon / kms / lucky 小满（hostupdater 按后续维护指令删除） | 见第三节；mosdns 官方 `v5`、Nikki 官方 `main`、Lucky 小满动态最新版不写死版本号；hostupdater 已从选包、脚本克隆、Release 描述中全部移除 | ✅ |
+| 7 | mosdns / Nikki / upnp / 集客AC / wireguard / nlbwmon / kms / lucky 小满（hostupdater 按后续维护指令删除），且 IP 地址库不进固件 | 见第三、八节；mosdns 官方 `v5`、Nikki 官方 `main`、Lucky 小满动态最新版不写死版本号；`v2ray-geoip/geosite` 改 `=n` 并断开 `luci-app-mosdns` 的 `LUCI_DEPENDS` 强依赖，改由官方 `mosdns.uc update` 运行时下载最新版（sha256 校验）+ `geo2txt` 解包 | ✅ |
 | 8 | 常用配置维护测试 | `luci-app-firewall`、`luci-app-package-manager`、`luci-app-cpufreq`（target 默认包）及第 4 条工具集；`iperf3/tcpdump/mtr/ethtool/coremark` 覆盖测速、抓包、路由与 CPU 基准 | ✅ |
-| 9 | 性能/稳定/降体积/不冗余/不阉割 | `CONFIG_CCACHE=y`、`zram-swap + LZ4`、`autocore`；`dnsmasq=n + dnsmasq-full=y` 去重；不编译 WiFi、不编译 PassWall/OpenClash/Aria2/nginx/DDNS/ACME/WoL/FRP/Samba/OpenList2 等计划外或与小满重复的包；`CONFIG_RUBY_ENABLE_YJIT` 不再需要（未启用 OpenClash/ruby）；保留 `laipeng668/packages@master` 的 Go 1.27 覆盖是因为 mosdns/Nikki/yq 确实需要 Go 源码编译，非计划外添加 | ✅ 保留 golang/host 仅参与编译，不进固件 |
+| 9 | 性能/稳定/降体积/不冗余/不阉割 | `CONFIG_CCACHE=y`、`zram-swap + LZ4`、`autocore`；`dnsmasq=n + dnsmasq-full=y` 去重；不编译 WiFi、不编译 PassWall/OpenClash/Aria2/nginx/DDNS/ACME/WoL/FRP/Samba/OpenList2 等计划外或与小满重复的包；保留 `laipeng668/packages@master` 的 Go 1.27 覆盖是因 mosdns/Nikki/yq 需 Go 源码编译。Aurora 默认主题改由主题包自带 `30_luci-theme-aurora` 负责，删除重复的自注入 `99-znm2-aurora`；不带 geo 数据但保留官方运行时更新与首次补齐，不阉割 geo 规则 | ✅ 保留 golang/host 仅参与编译，不进固件 |
 | 10 | 剔除其它机型 | 仅 `CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_zn_m2=y`；删除 `JDCloud*.config`、`IPQ60XX.config`、`IPQ807X.config`、`x86-64.config`、`Packages.config` 及 8 个其它机型/软件包工作流、`Trigger-All-Workflows.yml`、`SDK-script.sh`；只保留 `Build-OpenWrt.yml` 与本专用工作流 | ✅ |
-| 11 | 依赖项与冲突检查 | 见第四节 | ✅ |
+| 11 | 依赖项与冲突检查 | 见第四节；重点处理 `+pkg` 在 OpenWrt 中是 `select`（.config 里写 `=n` 挡不住），从包定义层断开 geo 强依赖 | ✅ |
 | 12 | 引用链接 / 包管理内置上游 | 见第五节 | ✅ |
 
 ---
@@ -40,7 +40,7 @@
 
 | 插件 | 包与来源 | LuCI 页面 | 简体中文 |
 |---|---|---|---|
-| mosdns | `mosdns + luci-app-mosdns + geo2txt`（`sbwml/luci-app-mosdns@v5` 官方）；`v2ray-geoip/v2ray-geosite` 来自 `immortalwrt/packages@openwrt-25.12` | `luci-app-mosdns` | `luci-i18n-mosdns-zh-cn` |
+| mosdns | `mosdns + luci-app-mosdns + geo2txt`（`sbwml/luci-app-mosdns@v5` 官方）；**不含** `v2ray-geoip/v2ray-geosite`，数据运行时下载 | `luci-app-mosdns` | `luci-i18n-mosdns-zh-cn` |
 | Nikki | `nikki + luci-app-nikki`，官方 `nikkinikki-org/OpenWrt-nikki@main` 作为 feed 拉最新；`mihomo-meta`（`PROVIDES:=mihomo`，默认变体） | `luci-app-nikki` | `luci-i18n-nikki-zh-cn` |
 | UPnP | `miniupnpd-nftables + luci-app-upnp` | `luci-app-upnp` | `luci-i18n-upnp-zh-cn` |
 | 集客 AC | `gecoosac + luci-app-gecoosac`（`laipeng668/luci-app-gecoosac@main`） | `luci-app-gecoosac` | `luci-i18n-gecoosac-zh-cn` |
@@ -63,13 +63,16 @@
 
 ## 四、依赖与冲突核查
 
-- **mosdns**：`luci-app-mosdns` 依赖 `+mosdns +uclient-fetch +v2ray-geoip +v2ray-geosite +geo2txt +ucode`；`mosdns/geo2txt/mihomo/yq` 均为 Go 源码包，需要 `golang/host`，故保留仓库原本的 `laipeng668/packages@master` golang 覆盖（Go 1.27，与 mosdns 官方 `release-build.yml` 使用的 `go1.27` SDK 一致）。feed 自带 Go 1.26 已核验不够用。
+- **mosdns / geo 数据**：官方 `luci-app-mosdns/Makefile` 的 `LUCI_DEPENDS` 含 `+v2ray-geoip +v2ray-geosite`；OpenWrt 中 `+pkg` 生成 `select`，因此只在 `.config` 写 `=n` 会被 `make defconfig` 重新选中。本轮按 token 精确摘除这两个依赖并做前置/后置校验（上游依赖行结构变化会 fail-fast），保留 `+mosdns +uclient-fetch +geo2txt +ucode`；`General.config` 同时把两包显式设 `=n`。官方 `mosdns.uc` 的 `update_geodat()` 从 Loyalsoldier/v2ray-rules-dat 的 latest release 下载 `geoip.dat`/`geosite.dat` 到 `/usr/share/v2ray` 并逐文件比对 sha256，`v2dat_dump()` 用 `geo2txt` 解包；`init.d` 在 `geo_auto_update=1` 时写 cron 每日 02:00 执行 `mosdns.uc update`。脚本对 `v2dat_dir`、`update_geodat()`、`geo2txt geoip`、cron 命令四处做只读锚点校验，上游结构变化直接终止构建而不静默降级。
+- **Go 工具链**：`mosdns/geo2txt/mihomo/yq` 均为 Go 源码包，需要 `golang/host`，故保留 `laipeng668/packages@master` 的 Go 1.27 覆盖；feed 自带 Go 1.26 不够用。`golang/host` 只参与编译，不进固件。
 - **Nikki**：官方 `nikki/Makefile` 依赖 `+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +mihomo`，General.config 已全部提供；`+mihomo` 由 `mihomo-meta`（`PROVIDES:=mihomo`、`DEFAULT_VARIANT:=1`）满足，并显式设 `mihomo-alpha=n` 避免与 `CONFLICTS` 冲突。
 - **DNS 链**：`dnsmasq=n + dnsmasq-full=y` 避免双 DNS 服务；mosdns 默认 `enabled=0`、监听 `5335`，不会抢占 53 端口，启用后由 dnsmasq 转发到 5335，与 Nikki 的 nftables 规则不互相覆盖。
 - **防火墙**：统一 `firewall4` / nftables；`miniupnpd-nftables` 为默认变体，显式 `miniupnpd-iptables=n`；不引入 iptables 系代理（PassWall / OpenClash 均 `=n`）。
 - **NSS**：只裁 `kmod-qca-nss-drv-wifi-meshmgr`（WiFi）；`CONFIG_PACKAGE_sqm-scripts-nss=n` 与 NSS 驱动不冲突。
 - **集客 AC / Lucky**：集客 AC 的 `LUCI_EXTRA_DEPENDS:=gecoosac (>=2.2.20251015)` 由同仓库 `gecoosac` 的 `2.2.20251015-5` 满足；`luci-app-lucky` 声明的旧 `luci-lib-*` 依赖由 `luci-compat` 兜底。
+- **geo 数据依赖闭包**：断开 `luci-app-mosdns` 后，配置中所有 `=y` 包里已无第二处对 `v2ray-geoip/v2ray-geosite` 的强依赖；`nikki` 的 `DEPENDS` 不含 geo 数据包，PassWall/OpenClash 等 =n 且对应克隆块不触发。`immortalwrt/packages` 的 `net/v2ray-geodata/Makefile` 仅在 `CONFIG_PACKAGE_v2ray-geoip/geosite` 非空时下载数据，现两者 `=n`，固件与 `dl/` 都不会带上 `.dat`。
 - **配置自身**：两个配置文件共 178 个 `CONFIG_` 符号（另有 8 行 `# ... is not set`），无重复符号、无同名 `=y` 与 `=n` 冲突；`package_enabled` 的 27 个条件块逐个比对，只有实际启用的插件会触发克隆，PassWall 块不触发（因此不会误删 `v2ray-geodata`）。
+- **不做未验证的跨包耦合**：Nikki 与 mosdns 的 geo 数据各自由官方机制在运行时更新，未引入目录级共享 / 符号链接 / UCI 默认值改写等跨包耦合；理由见第八节。
 
 ---
 
@@ -88,13 +91,39 @@
 
 - 新增：`configs/ZN-M2.NoWiFi.config`、`.github/workflows/ZN-M2-NoWiFi-Custom.yml`、`BUILD_REPORT.md`
 - 修改：`configs/General.config`、`scripts/Roc-script.sh`、`.github/workflows/Build-OpenWrt.yml`（仅增加 `lucky_version` 输入透传）、`README.md`
-- 本轮维护：删除 hostupdater（`configs/General.config` 改 `=n` 并移入排除区、删 `Roc-script.sh` 克隆块、改工作流 Release 描述、更新本报告）；不引入任何新包
+- 维护：删除 hostupdater（`configs/General.config` 改 `=n` 并移入排除区、删 `Roc-script.sh` 克隆块、改工作流 Release 描述、更新本报告）
+- 维护：按 12 条要求重新修复（详见第八节）——`General.config` 去掉 `v2ray-geoip/geosite=y` 并显式 `=n`；`Roc-script.sh` 断开 `luci-app-mosdns` 的 geo 强依赖、打开官方每日更新、注入首次补齐用 `99-znm2-geodata` uci-defaults、删除重复的 `99-znm2-aurora` 并改校验主题包自带机制；`BUILD_REPORT.md` 同步更新。**不引入任何新包、不新增常驻服务**
 - 删除：其它机型/软件包配置与工作流、`scripts/SDK-script.sh`
-- 关键脚本动作：默认 IP `192.168.2.1`、hostname `Roc`、q6_region→16MB、`&wifi` 禁用、`DEFAULT_PACKAGES` 去 WiFi、`Device/zn_m2` 包清空、Aurora 默认主题、golang 覆盖、mosdns/Nikki 官方源拉取、Lucky 小满动态版本与配套包核验、feeds 索引重建与安装。
-
----
+- 关键脚本动作：默认 IP `192.168.2.1`、hostname `Roc`、q6_region→16MB、`&wifi` 禁用、`DEFAULT_PACKAGES` 去 WiFi、`Device/zn_m2` 包清空、Aurora 主题包 uci-defaults 校验、golang 覆盖、mosdns/Nikki 官方源拉取、geo 数据包依赖断开 + 官方运行时更新与首次补齐、Lucky 小满动态版本与配套包核验、feeds 索引重建与安装。
 
 ## 七、触发编译（当前未执行）
 
 确认无误后，在 `Actions` 页面手动运行 `ZN-M2-NoWiFi-Custom`，分支选 `zn-m2-nowifi-nss-aurora`，`lucky_version` 保持 `auto` 即可。
 编译约 1-2 小时，产物发布到本仓库 Releases 的 `ZN-M2-NoWiFi-FullNSS` Tag，含 `libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin`、`factory.ubi`、`.config`、`.manifest`、`.third-party-sources.txt` 等。
+
+---
+
+## 八、本轮独立核查与实现说明（未采用被丢弃提交）
+
+被回滚的 8 个提交未被验证，本轮不复用其代码，而是直接读上游源码后按 12 条要求重新实现，并用真实上游文件副本在沙盒中模拟执行了新增脚本块（含负向用例）。
+
+**1. IP 地址库不进固件（第 7 条）+ 不阉割功能（第 9 条）**
+- 上游 `sbwml/luci-app-mosdns@v5` 的 `luci-app-mosdns/Makefile`：`LUCI_DEPENDS:=+mosdns +uclient-fetch +v2ray-geoip +v2ray-geosite +geo2txt +ucode`；`immortalwrt/packages@openwrt-25.12` 的 `net/v2ray-geodata` 把 `.dat` 装到 `/usr/share/v2ray/`。这是 b491e1e 里 `=y` 的由来。
+- 关键机制：OpenWrt 的 `DEPENDS` 中 `+pkg` 会变成 Kconfig `select`，**只在 `.config` 里改成 `=n` 无效**；必须改包定义。本轮按 token 摘除两个依赖，保留其余，前后都有 fail-fast 校验。
+- 运行时更新的官方链路已逐行核对：`mosdns.uc update` → `update_geodat()`（Loyalsoldier latest release，sha256 比对后 `cp -a` 到 `/usr/share/v2ray`）→ `v2dat_dump()`（`geo2txt` 解包到 `/var/mosdns`）→ `UPDATE_FINISHED`；`init.d/mosdns` 的 `start_service` 先跑 `v2dat_dump`，`setcron` 在 `geo_auto_update=1` 时写 `0 2 * * * /usr/share/mosdns/mosdns.uc update`。所以把 UCI 默认 `geo_auto_update '0'` 改为 `'1'`，即"经常更新、不编译到固件"。
+- 首次开机/升级后 `/usr/share/v2ray` 还没有 `.dat`，若此时启用 mosdns，官方 `v2dat_dump` 会得不到规则文件。故注入一个一次性 `files/etc/uci-defaults/99-znm2-geodata`：数据齐全则直接退出，否则后台最多重试 10 次（每次间隔 30 秒）调用官方 `update`，日志写 `/var/log/mosdns_geodat.log`。它不是新功能、不是常驻服务，只是保证"不内置数据"这一要求不导致功能缺损；sysupgrade 保留配置时该 uci-defaults 随新固件再次执行，数据会自动补齐。
+
+**2. 默认主题不冗余（第 9 条）**
+上游 `eamonxg/luci-theme-aurora@master` 自带 `root/etc/uci-defaults/30_luci-theme-aurora`，内容为 `set luci.themes.Aurora=/luci-static/aurora` + `set luci.main.mediaurlbase=/luci-static/aurora`。因此 b491e1e 自注入的 `99-znm2-aurora` 是重复动作，已删除；改为在编译期只读校验该文件的存在与设置语句，上游取消机制时构建直接失败。
+
+**3. Nikki / mihomo 侧（第 11 条选择不做改动）**
+- 官方 `nikki/Makefile` 的 `DEPENDS` 不含 geo 数据包；`mihomo-meta/Makefile` 只安装二进制。`mixin.uc` 按 `nikki.mixin.geoip_format / geox_url / geox_auto_update` 生成 mihomo 的 `geodata-mode / geox-url / geo-auto-update`，数据由 mihomo 运行时下载，不进固件。
+- 未做"把 mosdns 的 `/usr/share/v2ray` 目录共享给 Nikki"这类跨包耦合：mihomo 的 `-d` 运行目录还承载 profile、cache、providers，且 `geox-url`/`geodata-loader` 是 URL 与加载模式而非本地路径；强行共享需改官方默认配置与运行参数，风险高于收益，与"稳定性第一"冲突。两份数据都在运行时更新，不构成固件内冗余。
+
+**4. 独立发现并保留说明的一处边界**
+Nikki 官方包内自带 `nikki/files/nftables/geoip_cn.nft`（145,764 字节 / 7,372 行）与 `geoip6_cn.nft`（36,935 字节 / 1,665 行），是**编译进固件的静态中国 IP 段 nftables 集合**，`hijack.ut` 仅在 `bypass_china_mainland_ip(=6)=1` 时 `include`。它们不是可运行时更新的 `geoip.dat/geosite.dat`，但确属"固件内静态 IP 段数据"（约 183 KB 未压缩）。删除会使 Nikki 的「绕过中国大陆 IP」选项失效，与第 9 条"不要为了精简阉割功能"冲突；且改动官方包内部文件属于高风险动作。本轮按"稳定性第一、计划外的不要添加"保留，并在此如实标注。**若你希望固件内完全不含任何静态 IP 段数据，需明确牺牲该选项**，届时再单独处理。
+
+**5. 验证记录**
+- 用上游真实文件副本模拟执行新增脚本块：`LUCI_DEPENDS` 变为 `+mosdns +uclient-fetch +geo2txt +ucode`、`geo_auto_update` 变为 `'1'`、生成 `99-znm2-geodata` 且 `sh -n` 通过、Aurora 校验通过。
+- 负向用例：把 `mosdns.uc` 的 `v2dat_dir` 改掉，块按预期输出 `Error: ... v2dat_dir changed` 并以非零码退出；`LUCI_DEPENDS` 缺失目标 token 时同样 fail-fast。
+- `bash -n` 脚本、YAML 解析、配置符号冲突扫描、workflow_call 输入对齐、34 个 GitHub 仓库/分支组合与发布站/文档链接可用性均已复核。
