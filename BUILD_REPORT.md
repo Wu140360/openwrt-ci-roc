@@ -96,9 +96,11 @@
 
 ---
 
-## 七、触发编译（当前未执行）
+## 七、触发编译与终验结果
 
 在 `Actions` 页面手动运行 `ZN-M2-NoWiFi-Custom`，`Use workflow from` 选 `zn-m2-nowifi-nss-aurora-noq6`，`lucky_version` 保持 `auto` 即可（该工作流已在默认分支注册入口，仅手动触发、无 push/schedule）。
+
+**本轮编译终验**：[运行 #53162445132](https://github.com/Wu140360/openwrt-ci-roc/actions/runs/53162445132)（`workflow_dispatch`，ref=`zn-m2-nowifi-nss-aurora-noq6`，HEAD `5cc5ca623a690a56059eeab4771246c615994643`，`lucky_version=auto`）结论 **success**。DTS 经内核编译步骤真实 dtc 处理通过，说明 `/delete-property/` 与 `/delete-node/` 组合无悬空引用；`Load Custom Configuration` 通过，说明 6 处上游锚点校验全部命中。产物发布到 `ZN-M2-NoWiFi-FullNSS` Tag（2027-01-01T03:54:36Z），Release 描述已显示「取消 q6_region 预留」，证实按本分支工作流定义运行。
 编译约 1-2 小时，产物发布到本仓库 Releases 的 `ZN-M2-NoWiFi-FullNSS` Tag，含 `libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin`、`factory.ubi`、`.config`、`.manifest`、`.third-party-sources.txt` 等。
 
 
@@ -162,3 +164,23 @@ q6v5_wcss: remoteproc@cd00000 { compatible = "qcom,ipq6018-wcss-pil"; memory-reg
 ### 7. 基线固有状态（非本分支引入）
 
 本分支起点 `2369956` 是"回滚至 `b491e1e` 并移除 hostupdater"的基线，因此**不**包含后续两个提交（`698be738` 的 geo 库合规修复、`ce184aaf` 的 geosite.dat 共享）。基线仍存在：`v2ray-geoip=y` / `v2ray-geosite=y` 编译进固件、`99-znm2-aurora` 与主题包 uci-defaults 重复、Nikki 与 mosdns 的 geo 数据各自独立更新。这些是基线固有问题，与本次 q6 取消无关，本分支按"隔离变量"原则未改动；如需合并，须单独确认。
+
+
+### 8. 编译终验结果补充
+
+- 运行 #53162445132 完整步骤结论：`success`；内核 6.12 DTS 成功编译，证明 q6_region 删除后无未定义 label 引用，`CONFIG_QCOM_Q6V5_WCSS` 关闭未引发内核配置冲突。
+- 产物（7 项资产均于 2027-01-01T17:24–17:25 UTC 更新；Tag 的 `published_at` 是滚动 Tag 首次发布时间，不代表本次资产时间）：
+  - `libwrt-nowifi-ipq60xx-zn_m2-squashfs-sysupgrade.bin` — 67.98 MB
+  - `libwrt-qualcommax-ipq60xx-zn_m2-squashfs-factory.ubi` — 70.50 MB
+  - `ZN-M2-NoWiFi-FullNSS.config` — 0.31 MB
+  - `ZN-M2-NoWiFi-FullNSS.config.buildinfo` — 0.00 MB
+  - `ZN-M2-NoWiFi-FullNSS.manifest` — 0.01 MB
+  - `ZN-M2-NoWiFi-FullNSS.Packages.tar.gz` — 79.07 MB
+  - `ZN-M2-NoWiFi-FullNSS.third-party-sources.txt` — 0.00 MB
+- Release 描述使用本分支工作流定义（含「取消 q6_region 预留」），确认 `workflow_dispatch` 的 `--ref` 生效。
+- 7 项资产均带 `sha256` digest，元数据完整。沙盒出口对 Release 资产与 Actions Artifact 的下载域名返回 `403 No policy rule matched the request`，故无法下载 `.config`/`.manifest` 做字节级比对，本轮终验以运行步骤结论、资产元数据与分支文件内容为准。
+- 体积对比上一版（`ce184aaf`）：sysupgrade `65.37 → 67.98 MB`（+2.61）、factory `67.88 → 70.50 MB`（+2.62）、`Packages.tar.gz` `74.66 → 79.07 MB`（+4.41）。这与本分支起点 `2369956` 仍把 `v2ray-geoip=y` / `v2ray-geosite=y` 编进固件（上一版已改为 `=n`）一致，也可能叠加第三方源每日更新；q6_region 取消本身只改 DT 几行，不影响固件体积。未做字节级确证，见第 7 点基线说明。
+- `ipq6018-nss.dtsi` 复核：节点为 `qcom,nss-common` / `qcom,nss` / `qcom,nss-crypto` / `qcom,nss-macsec` 平台设备，只引用 `&nss_region`，无 `qcom,rproc`、无 firmware/remoteproc 依赖，与 `q6v5_wcss` 完全解耦；禁用 WCSS PIL 不影响 NSS 驱动路径。
+- `ZN-M2-NoWiFi-FullNSS` 是滚动 Tag，本次上传已覆盖上一版固件文件。旧版（`zn-m2-nowifi-nss-aurora` / `ce184aaf`）仍可从运行 #53080931900 的 Artifact `firmware-ZN-M2-NoWiFi-FullNSS`（218343525 字节，2027-01-04T03:53:44Z 过期）取回；需要回退时请在此时间前下载。
+- 沙盒网络出口对 `release.66666.host` / `lucky666.cn` 返回 403（区域限制），但 GitHub Actions runner 可正常解析 Lucky 小满版本，编译成功即为证据；仓库 README 与用户提供的页面内容亦可核对。
+- 运行期效果（需刷机后复核）：`dmesg | grep reserved` 应不再出现 `0x4ab00000..0x4bafffff`，`Memory: ... available` 应比旧固件 `450736K/524288K` 多约 16384K；`free -k` 的 MemTotal 约 460MB；`logread | grep -i nss` 与 NSS 卸载/加速功能应正常；USB3.0 挂载 U 盘、ttyd、Aurora 中文界面照旧。
