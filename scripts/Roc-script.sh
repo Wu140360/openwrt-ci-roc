@@ -151,16 +151,69 @@ sed -i "s#_('Firmware Version'), (L\.isObject(boardinfo\.release) ? boardinfo\.r
                 }, [ 'Built by Roc $(date "+%Y-%m-%d %H:%M:%S")' ])\n \
             ]),#" "$luci_system_js"
 
-# 调整NSS驱动q6_region内存区域预留大小（ipq6018.dtsi默认85MB，ipq6018-512m.dtsi默认55MB，带WiFi至少54MB）
-# 本固件完全无WiFi，取仓库给出的最小值 16MB=0x01000000；需要更大余量时改为
-# 0x02000000(32MB) / 0x04000000(64MB) / 0x06000000(96MB)。
+# 完全不要 WiFi：取消 q6_region 预留（16MB），并禁用 Q6/WCSS 协处理器节点。
+# 独立核查依据：q6_region 由内核 ipq6018.dtsi 定义，唯一消费者是 q6v5_wcss 的
+# memory-region；满血 NSS 走 ipq6018-nss.dtsi 的 &nss_region(16MB @0x40000000)，
+# 两者互不依赖，取消后不影响 NSS / USB / 其它保留区。
 q6_dtsi="target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-512m.dtsi"
-sed -i 's/reg = <0x0 0x4ab00000 0x0 0x[0-9a-f]\+>/reg = <0x0 0x4ab00000 0x0 0x01000000>/' "$q6_dtsi"
-grep -q 'reg = <0x0 0x4ab00000 0x0 0x01000000>' "$q6_dtsi" || {
-  echo "Error: q6_region shrink failed: $q6_dtsi" >&2
-  exit 1
+nss_dtsi="target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6018-nss.dtsi"
+nss_patch="target/linux/qualcommax/patches-6.12/0135-arm64-dts-qcom-ipq6018-add-NSS-reserved-memory.patch"
+wifi_patch="target/linux/qualcommax/patches-6.12/0906-arm64-dts-qcom-ipq6018-add-wifi-node.patch"
+kernel_config="target/linux/qualcommax/config-6.12"
+
+# 编译期只读锚点校验：上游结构变化就 fail-fast，避免留下悬空引用或误删 NSS 保留区。
+for f in "$q6_dtsi" "$nss_dtsi" "$nss_patch" "$wifi_patch" "$kernel_config"; do
+  [ -f "$f" ] || { echo "Error: expected upstream file missing: $f" >&2; exit 1; }
+done
+grep -q '#include "ipq6018.dtsi"' "$q6_dtsi" || {
+  echo "Error: q6 override dtsi include changed; recheck label visibility" >&2; exit 1
 }
-echo "q6_region -> 16MB (no WiFi)"
+grep -q 'memory-region = <&nss_region>;' "$nss_dtsi" || {
+  echo "Error: NSS no longer uses &nss_region; recheck before removing q6_region" >&2; exit 1
+}
+grep -q 'nss_region: memory@40000000' "$nss_patch" || {
+  echo "Error: NSS reserved memory patch changed" >&2; exit 1
+}
+grep -q 'q6_etr_dump@50b00000' "$nss_patch" || {
+  echo "Error: dump/ramoops reservation layout changed; verify memory map" >&2; exit 1
+}
+grep -q 'qcom,rproc = <&q6v5_wcss>;' "$wifi_patch" || {
+  echo "Error: wifi node patch changed; recheck wcss coupling" >&2; exit 1
+}
+grep -q '^CONFIG_QCOM_Q6V5_WCSS=y$' "$kernel_config" || {
+  echo "Error: kernel WCSS config already differs; recheck dependencies" >&2; exit 1
+}
+
+# 先摘掉 q6v5_wcss 对 q6_region 的引用并禁用节点，再删除保留区节点，
+# 保证 dtc 不会出现未定义 label；不动 &nss_region 与三个 dump/ramoops 保留区。
+cat > "$q6_dtsi" <<'EOF'
+// SPDX-License-Identifier: GPL-2.0-only
+
+#include "ipq6018.dtsi"
+
+// No-WiFi build: the Q6/WCSS remoteproc is unused, so its 16MB reserved
+// region is reclaimed. q6_region comes from the kernel ipq6018.dtsi and is
+// referenced only by q6v5_wcss.memory-region; drop that reference first.
+// NSS keeps its own &nss_region (16MB @0x40000000), untouched.
+&q6v5_wcss {
+	status = "disabled";
+	/delete-property/ memory-region;
+};
+
+/delete-node/ &q6_region;
+EOF
+grep -q '/delete-node/ &q6_region;' "$q6_dtsi" || {
+  echo "Error: q6_region removal was not written: $q6_dtsi" >&2; exit 1
+}
+echo "q6_region -> removed (0MB); q6v5_wcss -> disabled"
+
+# 同步关掉已无节点可绑定的 WCSS PIL 驱动；其 select 的符号在 config-6.12 中
+# 均显式 =y，不会连带改变 NSS / USB / 加密相关内核配置。
+sed -i 's/^CONFIG_QCOM_Q6V5_WCSS=y$/# CONFIG_QCOM_Q6V5_WCSS is not set/' "$kernel_config"
+grep -q '^# CONFIG_QCOM_Q6V5_WCSS is not set$' "$kernel_config" || {
+  echo "Error: kernel WCSS config was not disabled: $kernel_config" >&2; exit 1
+}
+echo "CONFIG_QCOM_Q6V5_WCSS -> not set"
 
 # 完全不要 WiFi：关闭 zn_m2 设备树里已启用的 &wifi 节点
 m2_dts="target/linux/qualcommax/files/arch/arm64/boot/dts/qcom/ipq6000-m2.dts"
