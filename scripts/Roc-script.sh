@@ -526,13 +526,39 @@ PYEOF
     exit 1
   }
 
-  # 4) 首次开机 / 升级后补齐 geo 数据：固件里没有 dat，若开机时网络未通就重试，
-  #    成功由官方 update 自带 sha256 校验；不阻塞开机，不新增常驻服务。
+  # 4) 首次开机 / 升级后补齐 geo 数据 + 让 Nikki 复用 mosdns 的 geosite.dat。
+  #    固件里没有 .dat；uci-defaults 在开机早期执行，早于 nikki.init(START=99)。
   mkdir -p files/etc/uci-defaults
   cat > files/etc/uci-defaults/99-znm2-geodata <<'EOF'
 #!/bin/sh
 # IP 地址库不进固件；缺失时后台取官方最新版（mosdns.uc update 自带 sha256 校验）。
-if [ -s /usr/share/v2ray/geoip.dat ] && [ -s /usr/share/v2ray/geosite.dat ]; then
+# 并让 Nikki(mihomo) 复用 mosdns 的 geosite.dat，避免再下载一份 MetaCubeX 版。
+
+GEO_DIR=/usr/share/v2ray
+NIKKI_RUN=/etc/nikki/run
+GEOSITE_URL="https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat"
+
+# Nikki 的 geox-url.geosite 与 mosdns 同源；geox_auto_update 关闭，
+# 由 mosdns 的 cron 统一更新，避免两侧互相覆盖。不改 geoip_format（保持 MMDB 模式）。
+if [ -f /etc/config/nikki ]; then
+  uci -q set nikki.mixin.geosite_url="$GEOSITE_URL"
+  uci -q set nikki.mixin.geox_auto_update=0
+  uci -q commit nikki
+fi
+
+# mihomo 以 -d /etc/nikki/run 启动，按名读该目录下的 GeoSite.dat。
+# 幂等：已是正确的符号链接就跳过；普通文件（mihomo 自行下载过）则替换。
+if [ -d "$NIKKI_RUN" ]; then
+  if [ -L "$NIKKI_RUN/GeoSite.dat" ]; then
+    [ "$(readlink "$NIKKI_RUN/GeoSite.dat")" = "$GEO_DIR/geosite.dat" ] || \
+      ln -sfn "$GEO_DIR/geosite.dat" "$NIKKI_RUN/GeoSite.dat"
+  else
+    rm -f "$NIKKI_RUN/GeoSite.dat" "$NIKKI_RUN/geosite.dat"
+    ln -s "$GEO_DIR/geosite.dat" "$NIKKI_RUN/GeoSite.dat"
+  fi
+fi
+
+if [ -s "$GEO_DIR/geoip.dat" ] && [ -s "$GEO_DIR/geosite.dat" ]; then
   exit 0
 fi
 (
@@ -556,6 +582,30 @@ if package_enabled luci-app-nikki nikki; then
     echo 'src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main' >> feeds.conf.default
   fi
   clone_repository https://github.com/nikkinikki-org/OpenWrt-nikki main feeds/nikki
+fi
+
+# Nikki 与 mosdns 共用 geosite.dat 前，先只读校验官方运行结构（变了就 fail-fast）。
+# mihomo 由 nikki.init 以 `-d $RUN_DIR` 启动，geo 文件固定从该目录按名读取；
+# geox-url.geosite 由 mixin.uc 从 UCI 的 nikki.mixin.geosite_url 生成。
+if package_enabled luci-app-nikki nikki; then
+  nikki_init="feeds/nikki/nikki/files/nikki.init"
+  nikki_include="feeds/nikki/nikki/files/scripts/include.sh"
+  nikki_mixin_uc="feeds/nikki/nikki/files/ucode/mixin.uc"
+  grep -q '"$PROG -d \$RUN_DIR' "$nikki_init" || {
+    echo "Error: nikki.init no longer starts mihomo with -d \$RUN_DIR; geo sharing needs review" >&2
+    exit 1
+  }
+  grep -q 'RUN_DIR="\$HOME_DIR/run"' "$nikki_include" || {
+    echo "Error: nikki RUN_DIR changed; geo sharing needs review" >&2
+    exit 1
+  }
+  grep -qF "config['geox-url']['geosite']" "$nikki_mixin_uc" || {
+    echo "Error: nikki mixin.uc no longer emits geox-url.geosite; geo sharing needs review" >&2
+    exit 1
+  }
+  # 保持 mihomo 默认 MMDB 模式：不设置 nikki.mixin.geoip_format，
+  # 否则 GEOIP 规则会退化到只有 cn/private 的精简 dat（第 9 条禁止阉割）。
+  echo "nikki geo layout verified (-d \$RUN_DIR, geox-url.geosite)"
 fi
 
 ### PassWall & OpenClash ###
