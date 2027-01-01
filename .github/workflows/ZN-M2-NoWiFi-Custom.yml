@@ -24,7 +24,7 @@ jobs:
       repo_url: https://github.com/laipeng668/LibWrt.git
       repo_branch: 25.12-nss
       config_file: configs/ZN-M2.NoWiFi.config
-      firmware_tag: ZN-M2-NoWiFi-FullNSS
+      firmware_tag: ZN-M2-NoWiFi-FullNSS-NoQ6
       kernel_file: kernel-6.12
       artifact_prefix: ZN-M2-NoWiFi-FullNSS
       manifest_file: libwrt-qualcommax-ipq60xx.manifest
@@ -33,7 +33,8 @@ jobs:
       lucky_version: ${{ inputs.lucky_version }}
       release_summary: >-
         兆能 M2（zn_m2）专用无 WiFi 固件：512M 硬改内存 / 96M 大分区 U-Boot / 硬改 USB3.0。
-        满血 NSS 且剔除 WiFi 部分，q6_region 缩至 16MB；Aurora 主题、全简体中文、ttyd 终端；
-        集成 mosdns、Nikki（官方 main）、UPnP、集客 AC、WireGuard、nlbwmon、KMS
-        与 Lucky 小满（动态最新版，不写死版本号）。仅构建 zn_m2 一种机型，功能不重复冗余。
-        详见仓库内 BUILD_REPORT.md。
+        满血 NSS 且剔除 WiFi 部分；本构建来自 zn-m2-nowifi-nss-aurora-noq6 实验分支，
+        取消 q6_region 及 3 个 dump 预留区、禁用 WCSS remoteproc，保留 nss_region；
+        Aurora 主题、全简体中文、ttyd 终端；集成 mosdns、Nikki（官方 main）、UPnP、集客 AC、
+        WireGuard、nlbwmon、KMS 与 Lucky 小满（动态最新版，不写死版本号）。
+        仅构建 zn_m2 一种机型，功能不重复冗余。详见仓库内 BUILD_REPORT.md。
